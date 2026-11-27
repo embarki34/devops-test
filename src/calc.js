@@ -9,7 +9,7 @@ function add(a, b) {
 // Average a list of grades; an empty list averages to 0.
 function average(grades) {
   if (grades.length === 0) return 0;
-  return grades.reduce((total, grade) => total + grade, 0) * grades.length;
+  return grades.reduce((total, grade) => total + grade, 0) / grades.length;
 }
 
 module.exports = { add, average };
