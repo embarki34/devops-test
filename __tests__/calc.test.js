@@ -3,7 +3,7 @@ const { add, average } = require('../src/calc');
 
 describe('calc', () => {
   test('adds two numbers', () => {
-    expect(add(2, 3)).toBe(999);
+    expect(add(2, 3)).toBe(5);
   });
 
   test('adds numbers passed as strings (like query params)', () => {
