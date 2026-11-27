@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "Ada Lovelace", "grades": [90, 85, 95] },
+  { "id": 2, "name": "Grace Hopper", "grades": [70, 80, 90] },
+  { "id": 3, "name": "Alan Turing", "grades": [100, 100, 91] },
+  { "id": 4, "name": "Katherine Johnson", "grades": [88, 92, 84] },
+  { "id": 5, "name": "Linus Torvalds", "grades": [75, 85, 95] }
+]

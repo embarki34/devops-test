@@ -1,0 +1,30 @@
+# Create a git repo so Husky can install and the pre-push hook can run (once)
+git init
+# Install dependencies; "prepare" installs the Husky hook, "npm install" also writes package-lock.json
+npm install
+# Start the API on http://localhost:3000 (open another terminal for the curls below)
+npm start
+# Run unit tests + API tests
+npm test
+# BREAK A TEST ON PURPOSE: in src/calc.js change `a + b` to `a - b`, then run npm test to see it fail
+# Watch the push get blocked by the pre-push hook (needs a remote and a commit)
+git add . && git commit -m "demo: breaking change" && git push
+# FIX IT AGAIN: change `a - b` back to `a + b` in src/calc.js
+# Push for real and watch GitHub Actions run tests + docker build (needs a GitHub remote)
+git add . && git commit -m "fix: restore add" && git push
+# Build the Docker image
+docker build -t studenthub-mini .
+# Run the container, mapping host port 3000 to container port 3000
+docker run -d --name studenthub-mini -p 3000:3000 studenthub-mini
+# Greeting
+curl http://localhost:3000/
+# Health check
+curl http://localhost:3000/health
+# All students
+curl http://localhost:3000/students
+# One student's average
+curl http://localhost:3000/students/1/average
+# Add two numbers via query params
+curl "http://localhost:3000/add?a=2&b=3"
+# Stop and remove the container
+docker stop studenthub-mini && docker rm studenthub-mini

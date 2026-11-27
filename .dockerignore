@@ -1,0 +1,11 @@
+node_modules
+.git
+.github
+.husky
+__tests__
+coverage
+README.md
+commands.txt
+Dockerfile
+.dockerignore
+npm-debug.log*

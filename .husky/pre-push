@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Husky pre-push hook: block the push whenever a test fails.
+echo "Running tests before push..."
+npm test
