@@ -6,7 +6,7 @@ const PORT = process.env.PORT || 3000;
 
 const server = app.listen(PORT, () => {
   banner();
-  section('API ready');
+  section('API ready', 'ok');
   line(`  http://localhost:${PORT}`);
   line('  GET /                       Hello World');
   line('  GET /health                 { status: ok }');
@@ -21,6 +21,6 @@ server.on('error', (err) => {
   const detail = err.code === 'EADDRINUSE'
     ? `Port ${PORT} is already in use.\nStop the other server or run with PORT=3001 npm start.`
     : err.message;
-  box('STARTUP FAILED', detail);
+  box('!! RED ALERT - STARTUP FAILED !!', detail, 'alert');
   process.exitCode = 1;
 });

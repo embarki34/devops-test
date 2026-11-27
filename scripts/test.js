@@ -14,11 +14,12 @@ const result = spawnSync(process.execPath, [jestBin, '--runInBand'], {
 });
 
 if (result.status === 0) {
-  box('OK', 'All tests passed. Safe to push.');
+  box('GREEN LIGHT - TESTS PASSED', 'All tests passed. Safe to push.', 'ok');
 } else {
   box(
-    'TESTS FAILED',
-    'Fix the failing test above, then run npm test again.\nThe pre-push hook will block the push until it passes.'
+    '!! RED ALERT - TESTS FAILED !!',
+    'Fix the failing test above, then run npm test again.\nThe pre-push hook will block the push until it passes.',
+    'alert'
   );
 }
 
