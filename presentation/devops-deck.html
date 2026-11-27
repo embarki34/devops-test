@@ -1,0 +1,2997 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>After the Code: DevOps</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+  <style>
+    /* Layout: a 1280x720 stage scaled to fit the screen (projector mode); below 860px wide it becomes a readable scrolling page.
+   Fonts load from Google when online; offline, the system fallbacks below take over. */
+    :root {
+      --bg: #eceef2;
+      --surface: #ffffff;
+      --surface-2: #f3f4f7;
+      --ink: #161b26;
+      --muted: #596273;
+      --line: #e2e5ea;
+      --dev: #2b59d9;
+      --ops: #cf5a22;
+      --ok: #17844a;
+      --bad: #c3372d;
+      --warn: #a86a12;
+      --code-bg: #121821;
+      --code-fg: #d9e1ec;
+      --code-dim: #7f8ba0;
+      --code-ok: #62d394;
+      --code-bad: #ff8579;
+      --dev-soft: color-mix(in srgb, var(--dev) 10%, var(--surface));
+      --ops-soft: color-mix(in srgb, var(--ops) 11%, var(--surface));
+      --display: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c0d10;
+        --surface: #16181d;
+        --surface-2: #1f2229;
+        --ink: #e8ebf0;
+        --muted: #9aa2b0;
+        --line: #2b2f38;
+        --dev: #86a2ff;
+        --ops: #ff9a62;
+        --ok: #4fc887;
+        --bad: #ff7a6e;
+        --warn: #e5b05a;
+        --code-bg: #0b0c0f;
+        --code-fg: #d9e1ec;
+        --code-dim: #7f8ba0;
+        --code-ok: #62d394;
+        --code-bad: #ff8579;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c0d10;
+      --surface: #16181d;
+      --surface-2: #1f2229;
+      --ink: #e8ebf0;
+      --muted: #9aa2b0;
+      --line: #2b2f38;
+      --dev: #86a2ff;
+      --ops: #ff9a62;
+      --ok: #4fc887;
+      --bad: #ff7a6e;
+      --warn: #e5b05a;
+      --code-bg: #0b0c0f;
+      --code-fg: #d9e1ec;
+      --code-dim: #7f8ba0;
+      --code-ok: #62d394;
+      --code-bad: #ff8579;
+      color-scheme: dark
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      overflow: hidden;
+      box-sizing: border-box;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px))
+    }
+
+    html.theming *,
+    html.theming *::before,
+    html.theming *::after {
+      transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center
+    }
+
+    #deck {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      background: var(--surface);
+      border-radius: 16px;
+      flex: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 24px 60px -32px rgba(10, 20, 40, .35);
+      transform-origin: center center;
+      overflow: hidden
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 52px 72px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-sizing: border-box
+    }
+
+    .slide[hidden] {
+      display: none !important
+    }
+
+    .slide.enter {
+      animation: in .35s ease both
+    }
+
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+
+    /* type */
+    h1,
+    h2,
+    h3 {
+      font-family: var(--display);
+      margin: 0;
+      text-wrap: balance;
+      letter-spacing: -.015em
+    }
+
+    h1 {
+      font-size: 80px;
+      line-height: 1;
+      font-weight: 800
+    }
+
+    h2 {
+      font-size: 46px;
+      line-height: 1.06;
+      font-weight: 800
+    }
+
+    h3 {
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 600
+    }
+
+    p {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.5;
+      max-width: 64ch
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .lead {
+      font-size: 24px;
+      color: var(--muted)
+    }
+
+    .small {
+      font-size: 16px;
+      color: var(--muted)
+    }
+
+    .dev {
+      color: var(--dev)
+    }
+
+    .ops {
+      color: var(--ops)
+    }
+
+    .okc {
+      color: var(--ok)
+    }
+
+    .badc {
+      color: var(--bad)
+    }
+
+    .head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .fill {
+      flex: 1;
+      min-height: 0
+    }
+
+    .cols {
+      display: grid;
+      gap: 20px;
+      min-height: 0
+    }
+
+    .cols>* {
+      min-width: 0
+    }
+
+    .c2 {
+      grid-template-columns: 1fr 1fr
+    }
+
+    .c3 {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    .c4 {
+      grid-template-columns: repeat(4, 1fr)
+    }
+
+    .c5 {
+      grid-template-columns: repeat(5, 1fr)
+    }
+
+    .surface {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 20px 22px
+    }
+
+    code,
+    .mono {
+      font-family: var(--mono)
+    }
+
+    /* controls */
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--dev);
+      outline-offset: 3px;
+      border-radius: 6px
+    }
+
+    .btn {
+      background: var(--ink);
+      color: var(--surface);
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-weight: 600;
+      font-size: 17px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 2px var(--line)
+    }
+
+    .btn.ok {
+      background: var(--ok);
+      color: var(--surface)
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .12)
+    }
+
+    .switch {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 17px;
+      cursor: pointer
+    }
+
+    .switch input {
+      appearance: none;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--line);
+      position: relative;
+      cursor: pointer;
+      margin: 0;
+      transition: background .2s
+    }
+
+    .switch input::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--surface);
+      transition: transform .2s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .3)
+    }
+
+    .switch input:checked {
+      background: var(--bad)
+    }
+
+    .switch input:checked::after {
+      transform: translateX(20px)
+    }
+
+    .switch.good input:checked {
+      background: var(--ok)
+    }
+
+    /* step reveals */
+    .step {
+      transition: opacity .3s, transform .3s
+    }
+
+    .step.pending {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none
+    }
+
+    /* deck chrome */
+    #bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--dev);
+      transition: width .3s
+    }
+
+    #chrome {
+      position: absolute;
+      left: 72px;
+      right: 24px;
+      bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 5
+    }
+
+    #brand {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .1em;
+      margin-right: auto
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--surface-2);
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      color: var(--ink)
+    }
+
+    .icon-btn:hover {
+      background: var(--line)
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    #count {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      min-width: 64px;
+      text-align: center;
+      font-variant-numeric: tabular-nums
+    }
+
+    .sep {
+      width: 1px;
+      height: 22px;
+      background: var(--line);
+      margin: 0 6px
+    }
+
+    #notes {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 76px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 16px;
+      line-height: 1.5;
+      z-index: 6
+    }
+
+    #notes b {
+      color: var(--code-ok);
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .1em
+    }
+
+    /* 1 title */
+    .title-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 40px;
+      align-items: center
+    }
+
+    .inf path {
+      fill: none;
+      stroke-width: 20;
+      stroke-linecap: round
+    }
+
+    .inf .flow {
+      stroke: var(--surface);
+      stroke-width: 3;
+      stroke-dasharray: 6 14;
+      animation: flow 2.4s linear infinite
+    }
+
+    @keyframes flow {
+      to {
+        stroke-dashoffset: -80
+      }
+    }
+
+    .keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 14px;
+      color: var(--muted)
+    }
+
+    kbd {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      color: var(--ink)
+    }
+
+    /* 2 objectives */
+    .obj {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px
+    }
+
+    .ob {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .ob .n {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--dev);
+      font-weight: 600
+    }
+
+    .ob p {
+      font-size: 18px
+    }
+
+    .agenda {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2)
+    }
+
+    .agenda span {
+      flex: 1;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      border-right: 1px solid var(--line)
+    }
+
+    .agenda span:last-child {
+      border-right: 0
+    }
+
+    .agenda small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: .08em
+    }
+
+    /* 3 problem */
+    .term {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--mono);
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow: auto
+    }
+
+    .term .d {
+      color: var(--code-dim)
+    }
+
+    .term .g {
+      color: var(--code-ok)
+    }
+
+    .term .r {
+      color: var(--code-bad)
+    }
+
+    .qlist {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .q {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 18px;
+      display: flex;
+      gap: 12px
+    }
+
+    .q b {
+      font-weight: 600
+    }
+
+    .q .k {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ops);
+      min-width: 70px;
+      padding-top: 3px
+    }
+
+    /* 4 wall */
+    .wall-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 80px 1fr;
+      gap: 24px;
+      position: relative;
+      min-height: 0
+    }
+
+    .side {
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .side.d {
+      background: var(--dev-soft)
+    }
+
+    .side.o {
+      background: var(--ops-soft)
+    }
+
+    .side ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 18px;
+      line-height: 1.6
+    }
+
+    .wall {
+      border-radius: 6px;
+      transition: transform .6s, opacity .6s;
+      display: grid;
+      place-items: center;
+      background: repeating-linear-gradient(0deg, var(--muted) 0 2px, transparent 2px 26px), var(--surface-2)
+    }
+
+    .wall span {
+      writing-mode: vertical-rl;
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--surface);
+      padding: 10px 4px;
+      letter-spacing: .12em
+    }
+
+    .wall.down {
+      transform: translateY(40px) scaleY(.05);
+      opacity: 0
+    }
+
+    .together {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--ink);
+      color: var(--surface);
+      padding: 20px 28px;
+      border-radius: 14px;
+      text-align: center;
+      width: 440px
+    }
+
+    .together h3 {
+      font-size: 26px;
+      font-weight: 800
+    }
+
+    .together p {
+      font-size: 17px;
+      opacity: .85;
+      margin-top: 6px
+    }
+
+    .cost {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .cost span {
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 15px
+    }
+
+    /* 5 timeline */
+    .tl {
+      display: flex;
+      position: relative;
+      padding-top: 6px
+    }
+
+    .tl::before {
+      content: "";
+      position: absolute;
+      left: 3%;
+      right: 3%;
+      top: 44px;
+      height: 3px;
+      background: var(--line)
+    }
+
+    .yr {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 0;
+      padding: 4px 2px;
+      border-radius: 8px
+    }
+
+    .yr .era {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      height: 14px
+    }
+
+    .yr .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--muted);
+      position: relative;
+      z-index: 1;
+      transition: transform .2s, background .2s, border-color .2s
+    }
+
+    .yr .y {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .yr .t {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.25
+    }
+
+    .yr.seen .dot {
+      border-color: var(--ops)
+    }
+
+    .yr.on .dot {
+      background: var(--ops);
+      border-color: var(--ops);
+      transform: scale(1.3)
+    }
+
+    .yr.on .t {
+      color: var(--ink)
+    }
+
+    .tl-card {
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 28px;
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 22px 26px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .tl-card h3 {
+      font-size: 28px;
+      font-weight: 800
+    }
+
+    .tl-card p {
+      font-size: 18px
+    }
+
+    .tl-side {
+      border-left: 2px solid var(--line);
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .tl-side .lab {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ops)
+    }
+
+    .tl-side p {
+      font-size: 16px
+    }
+
+    .tl-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: auto
+    }
+
+    /* 6 culture vs tools */
+    .pyr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      justify-content: center
+    }
+
+    .pyr div {
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 600
+    }
+
+    .pyr .t1 {
+      width: 42%;
+      background: var(--surface-2)
+    }
+
+    .pyr .t2 {
+      width: 70%;
+      background: var(--ops-soft)
+    }
+
+    .pyr .t3 {
+      width: 100%;
+      background: var(--dev-soft)
+    }
+
+    .pyr small {
+      display: block;
+      font-weight: 400;
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .sort {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .chip {
+      border: 0;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      min-height: 52px
+    }
+
+    .chip .tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    .chip.Culture {
+      box-shadow: inset 4px 0 0 var(--dev)
+    }
+
+    .chip.Culture .tag {
+      color: var(--dev)
+    }
+
+    .chip.Practice {
+      box-shadow: inset 4px 0 0 var(--ops)
+    }
+
+    .chip.Practice .tag {
+      color: var(--ops)
+    }
+
+    .chip.Tool {
+      box-shadow: inset 4px 0 0 var(--muted)
+    }
+
+    .chip.Tool .tag {
+      color: var(--ink)
+    }
+
+    .callout {
+      border-left: 4px solid var(--dev);
+      padding: 4px 0 4px 16px;
+      font-size: 18px
+    }
+
+    /* 7 CALMS */
+    .cl {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .cl .L {
+      font-family: var(--display);
+      font-size: 60px;
+      font-weight: 800;
+      line-height: 1
+    }
+
+    .cl h3 {
+      font-size: 21px
+    }
+
+    .cl p {
+      font-size: 15.5px;
+      line-height: 1.45
+    }
+
+    .cl .ex {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: auto;
+      line-height: 1.45;
+      border-top: 1px solid var(--line);
+      padding-top: 8px
+    }
+
+    /* 8 loop */
+    .loop-wrap {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      flex: 1;
+      min-height: 0;
+      align-items: center
+    }
+
+    .loop {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2/1
+    }
+
+    .loop svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    .loop path {
+      fill: none;
+      stroke-width: 14
+    }
+
+    .loop .p-dev {
+      stroke: color-mix(in srgb, var(--dev) 30%, transparent)
+    }
+
+    .loop .p-ops {
+      stroke: color-mix(in srgb, var(--ops) 30%, transparent)
+    }
+
+    .stage-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 2px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform .15s, background .2s
+    }
+
+    .stage-btn:hover {
+      transform: translate(-50%, -50%) scale(1.06)
+    }
+
+    .stage-btn[data-side="dev"] {
+      border-color: var(--dev)
+    }
+
+    .stage-btn[data-side="ops"] {
+      border-color: var(--ops)
+    }
+
+    .stage-btn.on[data-side="dev"] {
+      background: var(--dev);
+      color: var(--surface)
+    }
+
+    .stage-btn.on[data-side="ops"] {
+      background: var(--ops);
+      color: var(--surface)
+    }
+
+    .loop-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 30px;
+      pointer-events: none
+    }
+
+    .panel {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .panel .tag {
+      font-family: var(--mono);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .1em
+    }
+
+    .panel dl {
+      margin: 0;
+      display: grid;
+      gap: 10px
+    }
+
+    .panel dt {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .panel dd {
+      margin: 2px 0 0;
+      font-size: 17px;
+      line-height: 1.45
+    }
+
+    .ex-box {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--mono);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px
+    }
+
+    /* 9 CI vs CD */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .fs {
+      flex: 1;
+      min-width: 0;
+      border-radius: 12px;
+      padding: 16px 8px;
+      text-align: center;
+      background: var(--surface-2);
+      transition: background .3s, box-shadow .3s;
+      position: relative
+    }
+
+    .fs .n {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 15px
+    }
+
+    .fs .s {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    .fs.on {
+      background: var(--dev-soft);
+      box-shadow: inset 0 0 0 2px var(--dev)
+    }
+
+    .fs.gate {
+      flex: .8
+    }
+
+    .fs.gate.human {
+      background: var(--ops-soft);
+      box-shadow: inset 0 0 0 2px var(--ops)
+    }
+
+    .fs.gate.auto {
+      background: var(--dev-soft);
+      box-shadow: inset 0 0 0 2px var(--dev)
+    }
+
+    .fs.off {
+      opacity: .45
+    }
+
+    .arr {
+      color: var(--muted);
+      font-size: 18px
+    }
+
+    .mode-card {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 22px 26px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .mode-card h3 {
+      font-size: 28px;
+      font-weight: 800
+    }
+
+    .mode-card p {
+      font-size: 18px
+    }
+
+    /* 10 pipeline demo */
+    .pipe {
+      display: flex;
+      gap: 8px;
+      align-items: stretch
+    }
+
+    .ps {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      background: var(--surface-2);
+      transition: background .25s, box-shadow .25s;
+      position: relative
+    }
+
+    .ps .n {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 14.5px
+    }
+
+    .ps .st {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: var(--mono)
+    }
+
+    .ps.sel {
+      box-shadow: inset 0 0 0 2px var(--ink)
+    }
+
+    .ps.run {
+      background: var(--dev-soft);
+      box-shadow: inset 0 0 0 2px var(--dev)
+    }
+
+    .ps.run .st::after {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dev);
+      margin-left: 6px;
+      animation: pulse .8s ease-in-out infinite alternate
+    }
+
+    @keyframes pulse {
+      from {
+        opacity: .25
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .ps.ok {
+      background: color-mix(in srgb, var(--ok) 13%, var(--surface));
+      box-shadow: inset 0 0 0 2px var(--ok)
+    }
+
+    .ps.fail {
+      background: color-mix(in srgb, var(--bad) 13%, var(--surface));
+      box-shadow: inset 0 0 0 2px var(--bad)
+    }
+
+    .ps.skip {
+      opacity: .45
+    }
+
+    .ps.ok .st {
+      color: var(--ok)
+    }
+
+    .ps.fail .st {
+      color: var(--bad)
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .demo-grid .term {
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 14px 18px;
+      min-height: 0
+    }
+
+    .explain {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: auto;
+      min-height: 0
+    }
+
+    .explain h3 {
+      font-size: 22px
+    }
+
+    .explain p {
+      font-size: 16.5px
+    }
+
+    .explain.fail {
+      background: color-mix(in srgb, var(--bad) 9%, var(--surface));
+      box-shadow: inset 4px 0 0 var(--bad)
+    }
+
+    .explain.done {
+      background: color-mix(in srgb, var(--ok) 9%, var(--surface));
+      box-shadow: inset 4px 0 0 var(--ok)
+    }
+
+    .demo-bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .timer {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums
+    }
+
+    .metrics-mini {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .metrics-mini span {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 5px 9px
+    }
+
+    /* 11 containers */
+    .envs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px
+    }
+
+    .env {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: box-shadow .3s
+    }
+
+    .env h3 {
+      font-size: 18px
+    }
+
+    .env .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .env .stack span {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 4px 8px
+    }
+
+    .env .stack span.miss {
+      color: var(--bad);
+      text-decoration: line-through
+    }
+
+    .env .stack span.diff {
+      color: var(--warn)
+    }
+
+    .env .res {
+      font-family: var(--mono);
+      font-size: 13px
+    }
+
+    .env.good {
+      box-shadow: inset 0 0 0 2px var(--ok)
+    }
+
+    .env.bad {
+      box-shadow: inset 0 0 0 2px var(--bad)
+    }
+
+    .env .box {
+      border: 2px dashed var(--dev);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      position: relative;
+      margin-top: 6px
+    }
+
+    .env .box::before {
+      content: "studenthub:1.8.0 image";
+      position: absolute;
+      top: -10px;
+      left: 8px;
+      background: var(--surface-2);
+      padding: 0 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dev)
+    }
+
+    .defs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px
+    }
+
+    .def {
+      border-top: 3px solid var(--dev);
+      padding-top: 10px
+    }
+
+    .def h3 {
+      font-size: 18px
+    }
+
+    .def p {
+      font-size: 15.5px;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    /* 12 tools */
+    .note-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--ops-soft);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 16px
+    }
+
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .card {
+      perspective: 900px;
+      border: 0;
+      background: none;
+      padding: 0;
+      text-align: left;
+      min-height: 0
+    }
+
+    .card .inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform .5s;
+      transform-style: preserve-3d
+    }
+
+    .card.flip .inner {
+      transform: rotateY(180deg)
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-2);
+      overflow: hidden
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      background: var(--ink);
+      color: var(--surface)
+    }
+
+    .face .k {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted)
+    }
+
+    .face.back .k {
+      color: inherit;
+      opacity: .65
+    }
+
+    .face h3 {
+      font-size: 23px
+    }
+
+    .face p {
+      font-size: 15.5px;
+      line-height: 1.4
+    }
+
+    .face .ex {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: auto
+    }
+
+    .face.back .ex {
+      color: inherit;
+      opacity: .7
+    }
+
+    .flip-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto
+    }
+
+    /* 13 DORA */
+    .m {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: inset 0 4px 0 var(--dev)
+    }
+
+    .m.s {
+      box-shadow: inset 0 4px 0 var(--ops)
+    }
+
+    .m h3 {
+      font-size: 21px
+    }
+
+    .m p {
+      font-size: 15.5px;
+      line-height: 1.45
+    }
+
+    .m .q2 {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .m .elite {
+      margin-top: auto;
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 8px
+    }
+
+    .m .elite b {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block
+    }
+
+    /* 14 scenario */
+    .scn {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .app {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .app .logo {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 24px
+    }
+
+    .app ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 15.5px;
+      line-height: 1.55
+    }
+
+    .chain {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .lk {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      transition: background .2s, box-shadow .2s
+    }
+
+    .lk .n {
+      font-weight: 600;
+      font-size: 16px
+    }
+
+    .lk .s {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .lk.on {
+      background: var(--dev-soft);
+      box-shadow: inset 0 0 0 2px var(--dev)
+    }
+
+    .lk.seen .s {
+      color: var(--ok)
+    }
+
+    .pfr {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .pfr>div {
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .pfr .p1 {
+      background: color-mix(in srgb, var(--bad) 9%, var(--surface))
+    }
+
+    .pfr .p2 {
+      background: var(--dev-soft)
+    }
+
+    .pfr .p3 {
+      background: color-mix(in srgb, var(--ok) 10%, var(--surface))
+    }
+
+    .pfr .lab {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase
+    }
+
+    .pfr p {
+      font-size: 16.5px;
+      line-height: 1.45
+    }
+
+    .ba {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 6px 16px;
+      font-size: 14.5px;
+      align-items: baseline
+    }
+
+    .ba .h {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    /* 15 today */
+    .tr {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .tr h3 {
+      font-size: 21px
+    }
+
+    .tr p {
+      font-size: 15.5px;
+      line-height: 1.45
+    }
+
+    .tr .k {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ops);
+      text-transform: uppercase;
+      letter-spacing: .1em
+    }
+
+    .tr .plain {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 8px
+    }
+
+    /* 16 quiz */
+    .quiz {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 24px;
+      flex: 1;
+      min-height: 0
+    }
+
+    .qcard {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .qcard h3 {
+      font-family: var(--body);
+      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.4
+    }
+
+    .opt {
+      border: 0;
+      box-shadow: inset 0 0 0 2px var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 16.5px;
+      line-height: 1.35;
+      display: flex;
+      gap: 12px
+    }
+
+    .opt .l {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    .opt:hover:not(:disabled) {
+      box-shadow: inset 0 0 0 2px var(--dev)
+    }
+
+    .opt:disabled {
+      cursor: default
+    }
+
+    .opt.right {
+      box-shadow: inset 0 0 0 2px var(--ok);
+      background: color-mix(in srgb, var(--ok) 12%, var(--surface))
+    }
+
+    .opt.wrong {
+      box-shadow: inset 0 0 0 2px var(--bad);
+      background: color-mix(in srgb, var(--bad) 10%, var(--surface))
+    }
+
+    .why {
+      font-size: 16px;
+      line-height: 1.45;
+      border-left: 3px solid var(--line);
+      padding-left: 12px
+    }
+
+    .why.r {
+      border-color: var(--ok)
+    }
+
+    .why.w {
+      border-color: var(--bad)
+    }
+
+    .qside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px
+    }
+
+    .dots span {
+      flex: 1;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--line)
+    }
+
+    .dots span.r {
+      background: var(--ok)
+    }
+
+    .dots span.w {
+      background: var(--bad)
+    }
+
+    .dots span.c {
+      background: var(--dev)
+    }
+
+    .bigscore {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 64px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums
+    }
+
+    .summary ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 16.5px;
+      line-height: 1.6
+    }
+
+    /* 17 recap */
+    .rc {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .rc .n {
+      font-family: var(--display);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1
+    }
+
+    .rc p {
+      font-size: 18px
+    }
+
+    /* compact (phones, small windows) */
+    html.compact body {
+      overflow: auto
+    }
+
+    html.compact #viewport {
+      position: static;
+      display: block;
+      padding-block: 12px 90px
+    }
+
+    html.compact #deck {
+      width: auto;
+      height: auto;
+      transform: none !important;
+      border-radius: 12px;
+      overflow: visible
+    }
+
+    html.compact .slide {
+      position: relative;
+      inset: auto;
+      padding: 24px 18px 28px;
+      gap: 16px
+    }
+
+    html.compact .cols,
+    html.compact .title-wrap,
+    html.compact .loop-wrap,
+    html.compact .demo-grid,
+    html.compact .mode-card,
+    html.compact .tl-card,
+    html.compact .scn,
+    html.compact .pfr,
+    html.compact .quiz,
+    html.compact .obj,
+    html.compact .envs,
+    html.compact .defs,
+    html.compact .tools,
+    html.compact .sort,
+    html.compact .ba {
+      grid-template-columns: 1fr !important
+    }
+
+    html.compact .wall-wrap {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 40px auto
+    }
+
+    html.compact .wall span {
+      writing-mode: horizontal-tb
+    }
+
+    html.compact .together {
+      width: 80%
+    }
+
+    html.compact h1 {
+      font-size: 42px
+    }
+
+    html.compact h2 {
+      font-size: 30px
+    }
+
+    html.compact p {
+      font-size: 17px
+    }
+
+    html.compact .pipe,
+    html.compact .flow,
+    html.compact .chain {
+      flex-wrap: wrap
+    }
+
+    html.compact .pipe>*,
+    html.compact .flow>*,
+    html.compact .chain>* {
+      flex: 1 1 30%
+    }
+
+    html.compact .arr,
+    html.compact .chain .arr {
+      display: none
+    }
+
+    html.compact .tl {
+      overflow-x: auto
+    }
+
+    html.compact .yr {
+      min-width: 84px
+    }
+
+    html.compact .tools {
+      grid-auto-rows: 190px
+    }
+
+    html.compact .agenda {
+      flex-wrap: wrap
+    }
+
+    html.compact .agenda span {
+      flex: 1 1 33%
+    }
+
+    html.compact #chrome {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+      border-top: 1px solid var(--line)
+    }
+
+    html.compact #brand {
+      display: none
+    }
+
+    html.compact #bar {
+      position: fixed;
+      top: 0;
+      bottom: auto;
+      z-index: 10
+    }
+
+    html.compact .inf {
+      max-width: 320px
+    }
+
+    html.compact .demo-grid .term {
+      max-height: 260px
+    }
+  </style>
+
+</head>
+
+<body>
+  <div id="viewport">
+    <main id="deck" aria-roledescription="slide deck" aria-label="After the code: DevOps">
+
+      <!-- 1 TITLE -->
+      <section class="slide" aria-label="Title"
+        data-notes="Welcome. Today we look at what happens AFTER code is written: how it reaches users safely, again and again. No prior knowledge is needed. Press N any time to hide these notes.">
+        <div class="title-wrap">
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div class="eyebrow">Introductory lecture · Level 0</div>
+            <h1>After the code:<br><span class="dev">Dev</span><span class="ops">Ops</span></h1>
+            <p class="lead">How software travels from a developer’s laptop to thousands of users, why the industry had
+              to change how it works, and where it stands today.</p>
+            <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> move</span><span><kbd>F</kbd> full
+                screen</span><span><kbd>T</kbd> theme</span><span><kbd>N</kbd> speaker notes</span></div>
+          </div>
+          <svg class="inf" viewBox="0 0 600 300" role="img"
+            aria-label="The DevOps infinity loop: development on the left, operations on the right">
+            <path d="M300,150 C230,60 80,60 80,150 C80,240 230,240 300,150" stroke="var(--dev)" />
+            <path d="M300,150 C370,60 520,60 520,150 C520,240 370,240 300,150" stroke="var(--ops)" />
+            <path class="flow"
+              d="M300,150 C230,60 80,60 80,150 C80,240 230,240 300,150 C370,60 520,60 520,150 C520,240 370,240 300,150" />
+            <text x="190" y="158" text-anchor="middle" font-family="var(--mono)" font-size="18" font-weight="600"
+              fill="var(--dev)">DEV</text>
+            <text x="410" y="158" text-anchor="middle" font-family="var(--mono)" font-size="18" font-weight="600"
+              fill="var(--ops)">OPS</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 2 OBJECTIVES -->
+      <section class="slide" aria-label="Learning objectives"
+        data-notes="Read the objectives aloud. Tell students we will come back to them in the quiz at the end, so they know what to listen for.">
+        <div class="head">
+          <div class="eyebrow">Learning objectives</div>
+          <h2>By the end of this session you can…</h2>
+        </div>
+        <div class="obj">
+          <div class="ob"><span class="n">01 · WHY</span>
+            <p>Explain which problems made DevOps necessary.</p>
+          </div>
+          <div class="ob"><span class="n">02 · WHAT</span>
+            <p>Tell DevOps <b>culture</b> apart from DevOps <b>tools</b>, using CALMS.</p>
+          </div>
+          <div class="ob"><span class="n">03 · HOW</span>
+            <p>Describe the eight stages of the DevOps loop.</p>
+          </div>
+          <div class="ob"><span class="n">04 · AUTOMATION</span>
+            <p>Explain CI, continuous delivery and continuous deployment.</p>
+          </div>
+          <div class="ob"><span class="n">05 · CONTAINERS</span>
+            <p>Say what problem Docker actually solves.</p>
+          </div>
+          <div class="ob"><span class="n">06 · MEASURE</span>
+            <p>Name the four DORA metrics and what each one measures.</p>
+          </div>
+        </div>
+        <div class="eyebrow" style="margin-top:6px">Our route today</div>
+        <div class="agenda">
+          <span><small>1</small>The problem</span><span><small>2</small>History</span><span><small>3</small>Core
+            ideas</span><span><small>4</small>Live demo</span><span><small>5</small>Case
+            study</span><span><small>6</small>Today + quiz</span>
+        </div>
+      </section>
+
+      <!-- 3 PROBLEM -->
+      <section class="slide" aria-label="The problem"
+        data-notes="Everyone has seen this. Press Next to reveal each question one at a time. Ask the audience: who has had code that worked for them and failed for someone else?">
+        <div class="head">
+          <div class="eyebrow">The problem</div>
+          <h2>“But it works on my machine!”</h2>
+        </div>
+        <div class="cols c2 fill">
+          <div class="term" role="img" aria-label="Terminal: the same code starts on one laptop and fails on another">
+            <div class="d">you@laptop:~/studenthub$ npm start</div>
+            <div class="g">✔ Server running on http://localhost:3000</div>
+            <div>&nbsp;</div>
+            <div class="d">server@production:~/studenthub$ npm start</div>
+            <div class="r">✘ Error: Cannot find module 'pdfkit'</div>
+            <div class="r">✘ This app needs Node 20, found Node 16</div>
+            <div>&nbsp;</div>
+            <div class="d"># Same code. Different machine. Different result.</div>
+          </div>
+          <div class="qlist">
+            <p class="small" style="font-size:18px">Writing code is only part of the job. Before users can rely on it, a
+              team must answer:</p>
+            <div class="q step"><span class="k">DELIVER</span><span>How does the code reach a <b>real server</b>, and
+                the same way every time?</span></div>
+            <div class="q step"><span class="k">QUALITY</span><span>How do we know a change didn’t <b>break</b>
+                something else?</span></div>
+            <div class="q step"><span class="k">TEAMWORK</span><span>How do 10 developers change the same code <b>at
+                  once</b>?</span></div>
+            <div class="q step"><span class="k">OPERATE</span><span>Who notices, and who fixes it, when it <b>crashes at
+                  3 AM</b>?</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 WALL -->
+      <section class="slide" aria-label="Two teams, one wall"
+        data-notes="This is WHY DevOps emerged. Both teams were doing their job well, but their goals pulled in opposite directions. Click the button to remove the wall and show the shared goal.">
+        <div class="head">
+          <div class="eyebrow">Why DevOps emerged · the traditional model</div>
+          <h2>Two teams with opposite goals</h2>
+        </div>
+        <div class="wall-wrap">
+          <div class="side d">
+            <h3 class="dev">Developers (Dev)</h3>
+            <p style="font-size:17px">Build new features.</p>
+            <ul>
+              <li>Rewarded for <b>change</b>: ship features fast</li>
+              <li>Rarely saw how code behaved in production</li>
+              <li>Handed a finished release “over the wall”</li>
+            </ul>
+          </div>
+          <div class="wall" id="wall"><span>WALL OF CONFUSION</span></div>
+          <div class="side o">
+            <h3 class="ops">Operations (Ops)</h3>
+            <p style="font-size:17px">Run servers and keep them up.</p>
+            <ul>
+              <li>Rewarded for <b>stability</b>: avoid outages</li>
+              <li>Received code they didn’t write or understand</li>
+              <li>Saw every change as a risk, so slowed changes down</li>
+            </ul>
+          </div>
+          <div class="together" id="together" hidden>
+            <h3>One team, one shared goal</h3>
+            <p>Deliver value to users quickly <i>and</i> keep the system reliable. Everyone owns both.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+          <button class="btn" id="wallBtn" aria-pressed="false">Remove the wall</button>
+          <div class="cost"><span>Releases a few times a year</span><span>Long, risky release nights</span><span>Blame
+              after outages</span></div>
+        </div>
+      </section>
+
+      <!-- 5 HISTORY -->
+      <section class="slide" aria-label="History"
+        data-notes="Stress that DevOps was not invented on one day. It grew out of earlier ideas. Click each point, or use the small arrows in the card. Key people: Patrick Debois (DevOpsDays), John Allspaw and Paul Hammond (Flickr talk).">
+        <div class="head">
+          <div class="eyebrow">A brief history · click any point</div>
+          <h2>An evolution, not an invention</h2>
+        </div>
+        <div class="tl" id="tl" role="tablist" aria-label="DevOps timeline"></div>
+        <div class="tl-card" id="tlCard" aria-live="polite"></div>
+      </section>
+
+      <!-- 6 CULTURE VS TOOLS -->
+      <section class="slide" aria-label="Culture versus tools"
+        data-notes="The most common misunderstanding: DevOps is NOT a tool you install. Ask the class to guess each item before you click it: culture, practice or tool?">
+        <div class="head">
+          <div class="eyebrow">What DevOps is · and is not</div>
+          <h2>DevOps is a way of working, not a product</h2>
+        </div>
+        <div class="cols" style="grid-template-columns:.85fr 1.15fr;flex:1">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <p style="font-size:18px"><b>DevOps</b> is a set of cultural values and practices where the people who <span
+                class="dev">build</span> software and the people who <span class="ops">run</span> it share
+              responsibility for delivering it to users.</p>
+            <div class="pyr" aria-label="Culture is the foundation, practices sit on it, tools sit on top">
+              <div class="t1">Tools<small>help automate the practices</small></div>
+              <div class="t2">Practices<small>how the work is done</small></div>
+              <div class="t3">Culture<small>shared goals, trust, learning</small></div>
+            </div>
+            <div class="callout">Buying Kubernetes doesn’t make a team “DevOps”, just as buying running shoes doesn’t
+              make you a runner.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+            <div style="display:flex;align-items:baseline;gap:12px">
+              <h3>Culture, practice or tool?</h3><span class="small" id="sortCount">Click each card to check · 0 /
+                8</span>
+            </div>
+            <div class="sort" id="sort"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 CALMS -->
+      <section class="slide" aria-label="CALMS"
+        data-notes="CALMS is a checklist for 'are we really doing DevOps?'. Origin: John Willis and Damon Edwards proposed CAMS in 2010; Jez Humble added the L for Lean. Press Next to reveal each letter.">
+        <div class="head">
+          <div class="eyebrow">A framework for thinking about DevOps</div>
+          <h2>CALMS: five things a DevOps team has</h2>
+          <p class="small">Proposed as <b>CAMS</b> by John Willis and Damon Edwards (2010); Jez Humble later added the
+            <b>L</b> for Lean.</p>
+        </div>
+        <div class="cols c5 fill">
+          <div class="cl step">
+            <div class="L dev">C</div>
+            <h3>Culture</h3>
+            <p>Dev and Ops share goals and responsibility. Failures are learning opportunities, not reasons to blame
+              someone.</p>
+            <div class="ex">In practice: blameless post-mortems after every outage.</div>
+          </div>
+          <div class="cl step">
+            <div class="L dev">A</div>
+            <h3>Automation</h3>
+            <p>Repeatable work (building, testing, deploying, creating servers) is done by scripts, not by hand.</p>
+            <div class="ex">In practice: one push triggers build, tests and deploy.</div>
+          </div>
+          <div class="cl step">
+            <div class="L ops">L</div>
+            <h3>Lean</h3>
+            <p>From manufacturing: work in small batches, remove waiting and waste, improve the flow of work.</p>
+            <div class="ex">In practice: many small releases instead of one huge one.</div>
+          </div>
+          <div class="cl step">
+            <div class="L ops">M</div>
+            <h3>Measurement</h3>
+            <p>Decisions are based on data about the system and the delivery process, not on opinions.</p>
+            <div class="ex">In practice: track deploy frequency and failure rate.</div>
+          </div>
+          <div class="cl step">
+            <div class="L ops">S</div>
+            <h3>Sharing</h3>
+            <p>Knowledge, tools, dashboards and lessons are open across teams, so problems are solved once.</p>
+            <div class="ex">In practice: shared dashboards and runbooks for everyone.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 LOOP -->
+      <section class="slide" aria-label="The DevOps loop"
+        data-notes="The infinity loop shows the lifecycle of every change. Click through all eight stages. Point out that Monitor feeds back into Plan: the loop never ends. Our example throughout is a feature for a student management app.">
+        <div class="head">
+          <div class="eyebrow">The lifecycle of every change · click a stage</div>
+          <h2>The DevOps loop has eight stages</h2>
+        </div>
+        <div class="loop-wrap">
+          <div class="loop" id="loop">
+            <svg viewBox="0 0 600 300" aria-hidden="true">
+              <path class="p-dev" d="M300,150 C230,60 80,60 80,150 C80,240 230,240 300,150" />
+              <path class="p-ops" d="M300,150 C370,60 520,60 520,150 C520,240 370,240 300,150" />
+            </svg>
+            <div class="loop-label dev" style="left:31.6%;top:50%">DEV</div>
+            <div class="loop-label ops" style="left:68.4%;top:50%">OPS</div>
+          </div>
+          <div class="panel" id="loopPanel" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 9 CI vs CD -->
+      <section class="slide" aria-label="CI versus CD"
+        data-notes="Three terms people mix up. Click each mode: the highlighted part is what is automated. The only difference between delivery and deployment is the final gate: a human button, or automatic.">
+        <div class="head">
+          <div class="eyebrow">Automation · three terms that get mixed up</div>
+          <h2>CI, continuous delivery, continuous deployment</h2>
+        </div>
+        <div class="seg" role="group" aria-label="Choose a practice" id="modeSeg">
+          <button data-m="0" aria-pressed="true">Continuous Integration</button>
+          <button data-m="1" aria-pressed="false">Continuous Delivery</button>
+          <button data-m="2" aria-pressed="false">Continuous Deployment</button>
+        </div>
+        <div class="flow" id="ciFlow">
+          <div class="fs">
+            <div class="n">Commit</div>
+            <div class="s">merge to main</div>
+          </div><span class="arr">→</span>
+          <div class="fs">
+            <div class="n">Build</div>
+            <div class="s">automatic</div>
+          </div><span class="arr">→</span>
+          <div class="fs">
+            <div class="n">Test</div>
+            <div class="s">automatic</div>
+          </div><span class="arr">→</span>
+          <div class="fs">
+            <div class="n">Staging</div>
+            <div class="s">production-like copy</div>
+          </div><span class="arr">→</span>
+          <div class="fs gate">
+            <div class="n" id="gateN">Release?</div>
+            <div class="s" id="gateS">decision</div>
+          </div><span class="arr">→</span>
+          <div class="fs">
+            <div class="n">Production</div>
+            <div class="s">real users</div>
+          </div>
+        </div>
+        <div class="mode-card" id="modeCard" aria-live="polite"></div>
+      </section>
+
+      <!-- 10 DEMO -->
+      <section class="slide" aria-label="Live CI/CD demo"
+        data-notes="Strongest moment of the talk. 1) Run the pipeline and narrate each stage using the explanation box. 2) Switch on 'Add a bug' and run again: tests fail, deployment stops, users keep the old working version. 3) Click 'Fix the bug and push again'. You can also click any stage box to read about it.">
+        <div class="head">
+          <div class="eyebrow">Live demo · CI/CD pipeline for StudentHub</div>
+          <h2>One push, six automated stages</h2>
+        </div>
+        <div class="pipe" id="pipe"></div>
+        <div class="demo-bar">
+          <button class="btn" id="runBtn">▶ Push &amp; run pipeline</button>
+          <label class="switch"><input type="checkbox" id="bugBox"> Add a bug to the code</label>
+          <button class="btn ghost" id="resetPipe">Reset</button>
+          <span class="timer" id="timer">pipeline idle</span>
+        </div>
+        <div class="demo-grid">
+          <div class="term" id="term" aria-live="polite" aria-label="Pipeline log"></div>
+          <div class="explain" id="explain" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 11 CONTAINERS -->
+      <section class="slide" aria-label="Containers"
+        data-notes="This solves the 'works on my machine' problem from slide 3. Show the three machines without containers (different versions, missing library), then turn the switch on: the same image runs everywhere.">
+        <div class="head">
+          <div class="eyebrow">Big idea · containers</div>
+          <h2>Ship the app <i>with</i> everything it needs</h2>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <label class="switch good"><input type="checkbox" id="ctrBox"> Package StudentHub in a Docker
+            container</label>
+          <span class="small" id="ctrMsg">Without a container, each machine runs the app with whatever it happens to
+            have installed.</span>
+        </div>
+        <div class="envs" id="envs"></div>
+        <div class="defs">
+          <div class="def">
+            <h3>Image</h3>
+            <p>A read-only package: your code plus runtime, libraries and settings. Built once, versioned, stored in a
+              registry.</p>
+          </div>
+          <div class="def">
+            <h3>Container</h3>
+            <p>A running copy of an image, isolated from other apps on the same machine. Start ten of them from one
+              image.</p>
+          </div>
+          <div class="def">
+            <h3>Not a virtual machine</h3>
+            <p>Containers share the host’s operating system kernel, so they start in seconds and use far less memory
+              than VMs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 TOOLBOX -->
+      <section class="slide" aria-label="Toolbox"
+        data-notes="Tools change every few years; the problems they solve do not. Flip each card to show the everyday analogy and the DevOps idea it supports.">
+        <div class="head">
+          <div class="eyebrow">The toolbox · click a card to flip it</div>
+          <h2>Each tool exists to solve one problem</h2>
+        </div>
+        <div class="note-bar"><b>Remember:</b> knowing these tools is not the same as understanding DevOps. They
+          automate practices; they don’t replace culture.</div>
+        <div class="tools" id="tools"></div>
+      </section>
+
+      <!-- 13 DORA -->
+      <section class="slide" aria-label="DORA metrics"
+        data-notes="DORA = DevOps Research and Assessment, a research program now part of Google Cloud. Its yearly reports found these four measures. Key insight: the best teams are good at speed AND stability together; they are not a trade-off. Press Next to reveal each metric.">
+        <div class="head">
+          <div class="eyebrow">Why it matters · the evidence</div>
+          <h2>The four DORA metrics</h2>
+          <p class="small" style="font-size:17px">Years of research by <b>DORA</b> (summarised in the book
+            <i>Accelerate</i>, 2018) found that high performers are faster <b>and</b> more stable. Speed and safety go
+            together.</p>
+        </div>
+        <div class="cols c4 fill">
+          <div class="m step"><span class="eyebrow dev">Speed · throughput</span>
+            <h3>Deployment frequency</h3>
+            <p>How often the team successfully releases to production.</p><span class="q2">“How often do we
+              ship?”</span>
+            <div class="elite"><b>High performers</b>On demand, often several times a day</div>
+          </div>
+          <div class="m step"><span class="eyebrow dev">Speed · throughput</span>
+            <h3>Lead time for changes</h3>
+            <p>Time from a code commit until that change is running in production.</p><span class="q2">“How long from
+              idea in code to users?”</span>
+            <div class="elite"><b>High performers</b>Less than a day</div>
+          </div>
+          <div class="m s step"><span class="eyebrow ops">Stability</span>
+            <h3>Change failure rate</h3>
+            <p>Share of deployments that cause a failure in production needing a fix or rollback.</p><span
+              class="q2">“How often does a release hurt users?”</span>
+            <div class="elite"><b>High performers</b>A low share, roughly 0–15%</div>
+          </div>
+          <div class="m s step"><span class="eyebrow ops">Stability</span>
+            <h3>Time to restore service</h3>
+            <p>How long it takes to recover when a failure happens in production.</p><span class="q2">“How fast do we
+              recover?”</span>
+            <div class="elite"><b>High performers</b>Less than an hour</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 SCENARIO -->
+      <section class="slide" aria-label="Case study: StudentHub"
+        data-notes="Bring everything together with one realistic story. Click each link in the chain, left to right. Each one fixes one specific pain the StudentHub team had. The before/after numbers are illustrative, not from a real study.">
+        <div class="head">
+          <div class="eyebrow">Case study · putting it together</div>
+          <h2>StudentHub: from painful releases to a pipeline</h2>
+        </div>
+        <div class="scn">
+          <div class="app">
+            <div class="logo">StudentHub</div>
+            <p class="small">The university’s app for enrolment, grades and transcripts. Five developers update it every
+              week.</p>
+            <div class="eyebrow" style="margin-top:4px">Before DevOps</div>
+            <ul>
+              <li>Code shared as zip files and email</li>
+              <li>Testing done by hand, when there was time</li>
+              <li>Test server and production set up differently</li>
+              <li>Manual deploy by one person, Friday night</li>
+              <li>Students report bugs before the team notices</li>
+            </ul>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+            <div class="chain" id="chain" role="tablist" aria-label="DevOps practices"></div>
+            <div class="pfr" id="pfr" aria-live="polite"></div>
+            <div class="ba">
+              <span class="h">Illustrative</span><span class="h">Before</span><span class="h">After</span>
+              <span>Releases</span><span class="badc">Monthly, manual, stressful</span><span class="okc">Several a week,
+                automated</span>
+              <span>Bugs found by</span><span class="badc">Students</span><span class="okc">Tests and alerts</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 TODAY -->
+      <section class="slide" aria-label="DevOps today"
+        data-notes="Where DevOps is now. Beginners don't need to master these; they should recognise the names. Each card has a one-line plain-English version at the bottom. Press Next to reveal them.">
+        <div class="head">
+          <div class="eyebrow">The current state · 2020s</div>
+          <h2>DevOps today: the ideas keep spreading</h2>
+        </div>
+        <div class="cols c3 fill">
+          <div class="tr step"><span class="k">Security</span>
+            <h3>DevSecOps</h3>
+            <p>Security checks (dependency scans, secret detection) run automatically inside the pipeline, from the
+              first commit.</p><span class="plain">Plainly: security is everyone’s job, early.</span>
+          </div>
+          <div class="tr step"><span class="k">Reliability</span>
+            <h3>Site Reliability Engineering</h3>
+            <p>Google’s approach (book, 2016): engineers run operations with software, using reliability targets called
+              SLOs.</p><span class="plain">Plainly: treat operations as a software problem.</span>
+          </div>
+          <div class="tr step"><span class="k">Git as the source of truth</span>
+            <h3>GitOps &amp; Infrastructure as Code</h3>
+            <p>Servers, networks and settings are described in files in Git. Changing infrastructure means a reviewed
+              commit.</p><span class="plain">Plainly: no more clicking around on servers.</span>
+          </div>
+          <div class="tr step"><span class="k">Self-service</span>
+            <h3>Platform engineering</h3>
+            <p>An internal platform team builds “paved roads”: ready-made pipelines and environments other developers
+              reuse.</p><span class="plain">Plainly: make the right way the easy way.</span>
+          </div>
+          <div class="tr step"><span class="k">Assistance</span>
+            <h3>AI in the pipeline</h3>
+            <p>AI assistants help write code, tests and pipeline files, and help explain failed builds. Humans still
+              review.</p><span class="plain">Plainly: a helper, not a replacement for practices.</span>
+          </div>
+          <div class="tr step"><span class="k">Careers</span>
+            <h3>New roles</h3>
+            <p>DevOps engineer, SRE and platform engineer are common job titles, and every developer is expected to know
+              the basics.</p><span class="plain">Plainly: what you learned today is a job skill.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 QUIZ -->
+      <section class="slide" aria-label="Quiz"
+        data-notes="Ask the audience to answer in the chat before you click. Each answer shows an explanation. The summary at the end links to the slides to review.">
+        <div class="head">
+          <div class="eyebrow">Check your understanding</div>
+          <h2>Quiz: four situations</h2>
+        </div>
+        <div class="quiz">
+          <div class="qcard" id="qcard" aria-live="polite"></div>
+          <div class="qside">
+            <div class="dots" id="qdots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div>
+              <div class="eyebrow">Score</div>
+              <div class="bigscore" id="qscore">0 / 4</div>
+            </div>
+            <p class="small" id="qhint">Pick an answer. You’ll see why it is right or wrong.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 RECAP -->
+      <section class="slide" aria-label="Recap and questions"
+        data-notes="Recap the three ideas, then open the floor for questions. The restart button resets every demo, quiz and slide.">
+        <div class="head">
+          <div class="eyebrow">Recap</div>
+          <h2>Three ideas to take with you</h2>
+        </div>
+        <div class="cols c3">
+          <div class="rc">
+            <div class="n dev">1</div>
+            <h3>Done means running</h3>
+            <p>Code isn’t finished when it works on your laptop. It’s finished when it runs reliably for users.</p>
+          </div>
+          <div class="rc">
+            <div class="n ops">2</div>
+            <h3>Culture first, tools second</h3>
+            <p>DevOps joins the people who build and run software. Automation supports that; it doesn’t replace it.</p>
+          </div>
+          <div class="rc">
+            <div class="n dev">3</div>
+            <h3>Small, safe, often</h3>
+            <p>Small changes, tested automatically and measured in production, make software both faster and safer.</p>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+          <h1 style="font-size:84px">Questions?</h1>
+          <button class="btn ghost" id="restartBtn2">↺ Restart the presentation</button>
+        </div>
+      </section>
+
+      <div id="notes" hidden></div>
+      <nav id="chrome" aria-label="Presentation controls">
+        <span id="brand">DEVOPS · LEVEL 0</span>
+        <button class="icon-btn" id="restartBtn" aria-label="Restart presentation" title="Restart (R)"><svg
+            viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg></button>
+        <button class="icon-btn" id="notesBtn" aria-label="Toggle speaker notes" aria-pressed="false"
+          title="Speaker notes (N)"><svg viewBox="0 0 24 24">
+            <path d="M5 4h14v16H5z" />
+            <path d="M9 9h6M9 13h6M9 17h3" />
+          </svg></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch to dark mode" title="Theme (T)"><svg
+            viewBox="0 0 24 24" id="themeIcon">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg></button>
+        <button class="icon-btn" id="fsBtn" aria-label="Enter full screen" title="Full screen (F)"><svg
+            viewBox="0 0 24 24">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg></button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="icon-btn" id="prev" aria-label="Previous slide" title="Previous (←)"><svg viewBox="0 0 24 24">
+            <path d="M15 5l-7 7 7 7" />
+          </svg></button>
+        <span id="count" aria-live="polite"></span>
+        <button class="icon-btn" id="next" aria-label="Next slide" title="Next (→)"><svg viewBox="0 0 24 24">
+            <path d="M9 5l7 7-7 7" />
+          </svg></button>
+      </nav>
+      <div id="bar" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const root = document.documentElement, deck = $('#deck'), slides = $$('.slide');
+      const resetters = []; let cur = 0, notesOn = false;
+      const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { } } };
+
+      /* ---------- theme ---------- */
+      const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      const moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+      function currentTheme() { const a = root.getAttribute('data-theme'); if (a === 'dark' || a === 'light') return a; return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      function paintThemeBtn() { const d = currentTheme() === 'dark'; $('#themeIcon').innerHTML = d ? sun : moon; $('#themeBtn').setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); }
+      function setTheme(t, animate) {
+        if (animate) { root.classList.add('theming'); clearTimeout(setTheme.t); setTheme.t = setTimeout(() => root.classList.remove('theming'), 450); }
+        root.setAttribute('data-theme', t); store.set('devops-deck-theme', t); paintThemeBtn();
+      }
+      const saved = store.get('devops-deck-theme');
+      if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      paintThemeBtn();
+      $('#themeBtn').onclick = () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+
+      /* ---------- layout ---------- */
+      function fit() {
+        const compact = window.innerWidth < 860 || window.innerHeight < 420;
+        root.classList.toggle('compact', compact);
+        if (compact) { deck.style.transform = 'none'; return; }
+        const s = Math.min((window.innerWidth - 32) / 1280, (window.innerHeight - 32) / 720);
+        deck.style.transform = 'scale(' + s + ')';
+      }
+      window.addEventListener('resize', fit); fit();
+
+      /* ---------- navigation ---------- */
+      function show(i, revealAll) {
+        cur = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach((s, k) => { s.hidden = k !== cur; s.classList.toggle('enter', k === cur); });
+        $$('.step', slides[cur]).forEach(e => e.classList.toggle('pending', !revealAll));
+        $('#count').textContent = (cur + 1) + ' / ' + slides.length;
+        $('#bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+        $('#prev').disabled = cur === 0; $('#next').disabled = cur === slides.length - 1 && !$('.step.pending', slides[cur]);
+        $('#notes').innerHTML = '<b>SPEAKER NOTES · ' + (cur + 1) + '</b><br>' + (slides[cur].dataset.notes || '');
+        $('#notes').hidden = !notesOn;
+        try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) { }
+        if (root.classList.contains('compact')) window.scrollTo(0, 0);
+      }
+      function next() {
+        const p = $('.step.pending', slides[cur]);
+        if (p) { p.classList.remove('pending'); if (!$('.step.pending', slides[cur]) && cur === slides.length - 1) $('#next').disabled = true; return; }
+        if (cur < slides.length - 1) show(cur + 1);
+      }
+      function prev() { if (cur > 0) show(cur - 1, true); }
+      function toggleNotes() { notesOn = !notesOn; $('#notes').hidden = !notesOn; $('#notesBtn').setAttribute('aria-pressed', notesOn); }
+      function fullscreen() {
+        try {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else { const p = root.requestFullscreen && root.requestFullscreen(); if (p && p.catch) p.catch(() => { }); }
+        } catch (e) { }
+      }
+      document.addEventListener('fullscreenchange', () => { $('#fsBtn').setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Enter full screen'); setTimeout(fit, 50); });
+      function restart() { resetters.forEach(f => f()); show(0); }
+      $('#next').onclick = next; $('#prev').onclick = prev; $('#notesBtn').onclick = toggleNotes; $('#fsBtn').onclick = fullscreen;
+      $('#restartBtn').onclick = restart; $('#restartBtn2').onclick = restart;
+
+      document.addEventListener('keydown', e => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const tag = e.target.tagName, onCtl = tag === 'BUTTON' || tag === 'INPUT' || tag === 'LABEL';
+        const k = e.key;
+        if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); next(); }
+        else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+        else if ((k === ' ' || k === 'Enter') && !onCtl) { e.preventDefault(); next(); }
+        else if (k === 'Home') { e.preventDefault(); show(0); }
+        else if (k === 'End') { e.preventDefault(); show(slides.length - 1, true); }
+        else if (k === 'n' || k === 'N') toggleNotes();
+        else if (k === 'f' || k === 'F') fullscreen();
+        else if (k === 't' || k === 'T') $('#themeBtn').click();
+        else if (k === 'r' || k === 'R') restart();
+      });
+
+      /* ---------- 4 wall ---------- */
+      function setWall(down) {
+        $('#wall').classList.toggle('down', down); $('#together').hidden = !down;
+        const b = $('#wallBtn'); b.textContent = down ? 'Rebuild the wall' : 'Remove the wall'; b.setAttribute('aria-pressed', down);
+      }
+      $('#wallBtn').onclick = () => setWall(!$('#wall').classList.contains('down'));
+      resetters.push(() => setWall(false));
+
+      /* ---------- 5 history ---------- */
+      const hist = [
+        { y: '1950s–90s', e: 'Roots', t: 'Lean thinking', h: 'Ideas borrowed from factories', d: 'Toyota’s production system taught manufacturers to work in small batches, stop the line when a defect appears, and improve continuously. DevOps later applied the same thinking to software delivery.', w: 'Small batches, fast feedback and fixing problems at the source are still core DevOps ideas.' },
+        { y: '2001', e: 'Foundations', t: 'Agile Manifesto', h: 'Development speeds up', d: 'Seventeen developers publish the Agile Manifesto: build software in short iterations with constant feedback. Developers start producing working code every few weeks.', w: 'The bottleneck moved: code was ready faster, but releasing it to servers was still slow and manual.' },
+        { y: '2006', e: 'Foundations', t: 'Cloud computing', h: 'Servers become software', d: 'Amazon Web Services launches on-demand storage and servers (S3 and EC2). A server can now be created with an API call in minutes instead of ordered and installed over weeks.', w: 'If servers can be created with code, infrastructure can be automated, versioned and tested like code.' },
+        { y: '2008', e: 'Birth', t: '“Agile infrastructure”', h: 'Someone names the gap', d: 'At the Agile 2008 conference in Toronto, Andrew Shafer and Patrick Debois discuss applying Agile methods to infrastructure and operations, not only to development.', w: 'The first open conversation about bringing operations into the Agile way of working.' },
+        { y: '2009', e: 'Birth', t: '10+ deploys a day & DevOpsDays', h: 'Proof, then a name', d: 'At the Velocity conference, John Allspaw and Paul Hammond show how Flickr’s Dev and Ops teams cooperate to deploy over ten times a day. Inspired, Patrick Debois organizes the first DevOpsDays in Ghent, Belgium. The short name “DevOps” spreads.', w: 'Showed that frequent releases and stability can coexist when teams cooperate.' },
+        { y: '2010', e: 'Growth', t: 'Continuous Delivery', h: 'The practices are written down', d: 'Jez Humble and David Farley publish “Continuous Delivery”, describing deployment pipelines in detail. The same year, John Willis and Damon Edwards describe DevOps as CAMS (later CALMS).', w: 'Gave teams a concrete, repeatable method instead of just an idea.' },
+        { y: '2013–14', e: 'Growth', t: 'Containers & Kubernetes', h: 'Tools catch up', d: 'Docker (2013) makes containers easy to build and share. Google open-sources Kubernetes (2014) for running containers at scale. The novel “The Phoenix Project” (2013) brings DevOps ideas to managers.', w: 'Packaging and running software the same way everywhere became practical for every team.' },
+        { y: '2014–18', e: 'Evidence', t: 'State of DevOps research', h: 'Measured, not just believed', d: 'Nicole Forsgren, Jez Humble and Gene Kim study thousands of teams in yearly State of DevOps reports (the DORA program). The book “Accelerate” (2018) summarizes the results.', w: 'Data showed DevOps practices predict better software delivery and better organizational performance.' },
+        { y: '2020s', e: 'Today', t: 'Mainstream & expanding', h: 'The default way to work', d: 'DevOps practices are standard in most software organizations and extend into security (DevSecOps), reliability (SRE), internal platforms (platform engineering) and AI-assisted tooling.', w: 'The question is no longer “should we?” but “how well do we do it?”.' }
+      ];
+      const tl = $('#tl'), tc = $('#tlCard');
+      hist.forEach((h, i) => {
+        const b = document.createElement('button'); b.className = 'yr'; b.setAttribute('role', 'tab');
+        b.innerHTML = '<span class="era">' + h.e + '</span><span class="dot"></span><span class="y">' + h.y + '</span><span class="t">' + h.t + '</span>';
+        b.onclick = () => pickYear(i); tl.appendChild(b);
+      });
+      function pickYear(i) {
+        [...tl.children].forEach((c, k) => { c.classList.toggle('on', k === i); c.setAttribute('aria-selected', k === i); if (k === i) c.classList.add('seen'); });
+        const h = hist[i];
+        tc.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px"><span class="eyebrow">' + h.y + ' · ' + h.e + '</span><h3>' + h.h + '</h3><p>' + h.d + '</p>' +
+          '<div class="tl-nav"><button class="btn ghost" id="tlPrev" ' + (i === 0 ? 'disabled' : '') + '>← Earlier</button><button class="btn ghost" id="tlNext" ' + (i === hist.length - 1 ? 'disabled' : '') + '>Later →</button></div></div>' +
+          '<div class="tl-side"><span class="lab">Why it mattered</span><p>' + h.w + '</p><span class="small" style="margin-top:auto;font-family:var(--mono);font-size:13px">' + (i + 1) + ' of ' + hist.length + '</span></div>';
+        $('#tlPrev').onclick = () => pickYear(i - 1); $('#tlNext').onclick = () => pickYear(i + 1);
+      }
+      function resetHist() { [...tl.children].forEach(c => c.classList.remove('seen')); pickYear(0); }
+      resetHist(); resetters.push(resetHist);
+
+      /* ---------- 6 sorter ---------- */
+      const sortItems = [
+        ['Dev and Ops share on-call duty', 'Culture'], ['Blameless post-mortems after outages', 'Culture'],
+        ['Small, frequent releases', 'Practice'], ['Automated tests on every commit', 'Practice'],
+        ['Infrastructure described in code', 'Practice'], ['Jenkins or GitHub Actions', 'Tool'],
+        ['Docker', 'Tool'], ['Trusting data over opinions', 'Culture']
+      ];
+      const sortEl = $('#sort'); let sorted = 0;
+      function buildSort() {
+        sortEl.innerHTML = ''; sorted = 0; $('#sortCount').textContent = 'Click each card to check · 0 / ' + sortItems.length;
+        sortItems.forEach(([txt, cat]) => {
+          const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = '<span>' + txt + '</span><span class="tag">?</span>';
+          b.onclick = () => {
+            if (b.dataset.done) return; b.dataset.done = 1; b.classList.add(cat); $('.tag', b).textContent = cat; sorted++;
+            $('#sortCount').textContent = sorted === sortItems.length ? 'All checked: only 2 of 8 are tools.' : 'Click each card to check · ' + sorted + ' / ' + sortItems.length;
+          };
+          sortEl.appendChild(b);
+        });
+      }
+      buildSort(); resetters.push(buildSort);
+
+      /* ---------- 8 loop ---------- */
+      const segs = [[[300, 150], [370, 60], [520, 60], [520, 150]], [[520, 150], [520, 240], [370, 240], [300, 150]], [[300, 150], [230, 60], [80, 60], [80, 150]], [[80, 150], [80, 240], [230, 240], [300, 150]]];
+      function bz(s, t) { const u = 1 - t; return [0, 1].map(k => u * u * u * s[0][k] + 3 * u * u * t * s[1][k] + 3 * u * t * t * s[2][k] + t * t * t * s[3][k]); }
+      const stages = [
+        ['Plan', 'dev', 2, .3, 'Decide what to build next and why.', 'The team turns feedback and monitoring data into small, prioritized tasks that can be finished in days, not months.', 'Story: “As a student, I can download my transcript as a PDF.”'],
+        ['Code', 'dev', 2, .82, 'Write the change and track it in version control.', 'Developers work in short-lived Git branches and open a pull request. A teammate reviews the code before it is merged.', 'git commit -m "Add PDF transcript export"'],
+        ['Build', 'dev', 3, .18, 'Turn source code into something that can run.', 'A CI server installs dependencies and compiles the app into an artifact, often a container image. Same inputs, same output, every time.', 'docker build -t studenthub:1.8.0 .'],
+        ['Test', 'dev', 3, .7, 'Catch problems before users do.', 'Automated unit and integration tests run on every change. If any test fails, the change is blocked from going further.', 'npm test  →  312 passed, 0 failed'],
+        ['Release', 'ops', 0, .3, 'Mark a tested version as ready to ship.', 'The approved artifact gets a version number and release notes and is stored, so the exact same build can be deployed or rolled back.', 'git tag v1.8.0  ·  image pushed to registry'],
+        ['Deploy', 'ops', 0, .82, 'Put the release on production servers safely.', 'Deployment is automated and usually gradual (rolling or canary), so a bad version affects few users and can be rolled back quickly.', 'rolling update: server 1 ✔  2 ✔  3 ✔'],
+        ['Operate', 'ops', 1, .18, 'Keep the system running well for users.', 'Scaling for traffic, applying security patches, managing backups and responding to incidents.', 'Exam results day: scale from 2 to 8 servers'],
+        ['Monitor', 'ops', 1, .7, 'Learn how the change behaves in real life.', 'Metrics, logs and alerts show errors and speed. What the team learns becomes input for the next Plan, closing the loop.', 'Alert: transcript page 3× slower since v1.8.0 → new task']
+      ];
+      const loop = $('#loop'), lp = $('#loopPanel');
+      stages.forEach((st, i) => {
+        const [x, y] = bz(segs[st[2]], st[3]);
+        const b = document.createElement('button'); b.className = 'stage-btn'; b.dataset.side = st[1];
+        b.style.left = (x / 600 * 100) + '%'; b.style.top = (y / 300 * 100) + '%'; b.textContent = (i + 1) + ' ' + st[0];
+        b.setAttribute('aria-label', 'Stage ' + (i + 1) + ': ' + st[0]); b.onclick = () => pickStage(i); loop.appendChild(b);
+      });
+      function pickStage(i) {
+        $$('.stage-btn', loop).forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+        const st = stages[i];
+        lp.innerHTML = '<span class="tag ' + st[1] + '">' + (st[1] === 'dev' ? 'Dev side' : 'Ops side') + ' · stage ' + (i + 1) + ' of 8</span><h3 style="font-size:32px;font-weight:800">' + st[0] + '</h3>' +
+          '<dl><div><dt>Purpose</dt><dd>' + st[4] + '</dd></div><div><dt>What happens</dt><dd>' + st[5] + '</dd></div><div><dt>Example</dt><dd class="ex-box">' + st[6] + '</dd></div></dl>' +
+          '<div style="display:flex;gap:8px"><button class="btn ghost" id="lpPrev">← Previous stage</button><button class="btn ghost" id="lpNext">Next stage →</button></div>';
+        $('#lpPrev').onclick = () => pickStage((i + 7) % 8); $('#lpNext').onclick = () => pickStage((i + 1) % 8);
+      }
+      pickStage(0); resetters.push(() => pickStage(0));
+
+      /* ---------- 9 CI vs CD ---------- */
+      const modes = [
+        { t: 'Continuous Integration (CI)', d: 'Developers merge small changes into the shared main branch often, at least daily. Every merge is automatically built and tested.', g: 'Problems are found within minutes of the change that caused them, while the developer still remembers the code.', on: [0, 1, 2], gate: 'off', ex: 'StudentHub: each pull request runs 312 tests in about 3 minutes.' },
+        { t: 'Continuous Delivery', d: 'Builds on CI. Every change that passes is automatically prepared and deployed to a staging environment, so the software is always in a releasable state.', g: 'Releasing becomes a business decision, not a technical project. A person presses one button to go live.', on: [0, 1, 2, 3], gate: 'human', ex: 'StudentHub: the team lead clicks “Release” after checking staging.' },
+        { t: 'Continuous Deployment', d: 'Goes one step further. Every change that passes all automated checks goes to production automatically, with no human approval step.', g: 'Fastest feedback from real users. It requires strong tests and monitoring, because nothing stops a change except the pipeline.', on: [0, 1, 2, 3, 5], gate: 'auto', ex: 'StudentHub: a fix merged at 10:00 is live for students by 10:15.' }
+      ];
+      function setMode(m) {
+        $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m));
+        const M = modes[m], fs = $$('#ciFlow .fs');
+        fs.forEach((f, i) => {
+          f.classList.remove('on', 'off', 'human', 'auto');
+          if (f.classList.contains('gate')) { if (M.gate === 'off') f.classList.add('off'); else f.classList.add(M.gate); }
+          else f.classList.add(M.on.includes(i) ? 'on' : 'off');
+        });
+        $('#gateN').textContent = M.gate === 'human' ? '👤 Approve' : M.gate === 'auto' ? '⚙ Auto' : 'Release?';
+        $('#gateS').textContent = M.gate === 'human' ? 'a person decides' : M.gate === 'auto' ? 'no human step' : 'not covered';
+        $('#modeCard').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px"><h3>' + M.t + '</h3><p>' + M.d + '</p></div>' +
+          '<div style="display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--line);padding-left:22px"><span class="eyebrow">Why it helps</span><p style="font-size:17px">' + M.g + '</p><div class="ex-box">' + M.ex + '</div>' +
+          (m === 0 ? '' : '<p class="small" style="font-size:14.5px">Both are shortened to “CD”. When someone says CD, ask which one they mean.</p>') + '</div>';
+      }
+      $$('#modeSeg button').forEach(b => b.onclick = () => setMode(+b.dataset.m));
+      setMode(0); resetters.push(() => setMode(0));
+
+      /* ---------- 10 pipeline ---------- */
+      const P = [
+        {
+          n: 'Git push', what: 'The developer pushes a commit to the shared repository. This automatically triggers the pipeline, so nobody has to remember to start it, and every change goes through the same steps.',
+          logs: ['<span class="d">$ git push origin main</span>', '→ commit 7f3a9c2 “Show GPA on student profile”', '<span class="g">✔ pipeline #128 triggered</span>']
+        },
+        {
+          n: 'Build', what: 'A clean CI machine checks out the code, installs the exact dependency versions from the lock file, and compiles the app. Starting from a clean machine proves the build doesn’t depend on one developer’s laptop.',
+          logs: ['<span class="d">$ npm ci</span>', 'added 412 packages from package-lock.json', '<span class="d">$ npm run build</span>', '<span class="g">✔ build succeeded (38 s)</span>']
+        },
+        {
+          n: 'Tests', what: 'Hundreds of automated unit and integration tests check that existing features still work, for example that GPA is calculated correctly. This is the safety net: one failing test stops the pipeline.',
+          logs: ['<span class="d">$ npm test</span>', '✔ enrolment.test.js (57 tests)', '✔ grades.test.js (42 tests)', '<span class="g">✔ 312 passed, 0 failed</span>'],
+          fail: ['<span class="d">$ npm test</span>', '✔ enrolment.test.js (57 tests)', '<span class="r">✘ grades.test.js › calculateGPA weights by credits</span>', '<span class="r">    expected 3.42, received NaN</span>', '<span class="r">✘ 311 passed, 1 failed</span>']
+        },
+        {
+          n: 'Docker image', what: 'The tested app is packaged with its runtime and libraries into a container image, tagged with a version, and pushed to a registry. This exact image is what will run in production.',
+          logs: ['<span class="d">$ docker build -t studenthub:1.8.0 .</span>', '<span class="d">$ docker push registry.example.edu/studenthub:1.8.0</span>', '<span class="g">✔ image stored (sha256:4be1…)</span>']
+        },
+        {
+          n: 'Deploy', what: 'The new image is rolled out one server at a time. Each server must pass a health check before the next is updated, so students never see downtime. If a health check fails, the rollout stops.',
+          logs: ['rolling update  server 1/3 … <span class="g">healthy</span>', 'rolling update  server 2/3 … <span class="g">healthy</span>', 'rolling update  server 3/3 … <span class="g">healthy</span>', '<span class="g">✔ studenthub 1.8.0 is live</span>']
+        },
+        {
+          n: 'Monitoring', what: 'Dashboards and alerts watch the new version: error rate, response time and traffic. If something looks wrong, the team rolls back to 1.7.3 in minutes. What they learn feeds the next plan.',
+          logs: ['error rate      0.1 %   <span class="g">normal</span>', 'p95 response    210 ms  <span class="g">normal</span>', 'active users    1,284', '<span class="g">✔ no alerts · watching v1.8.0</span>']
+        }
+      ];
+      const pipe = $('#pipe'), term = $('#term'), ex = $('#explain');
+      P.forEach((p, i) => {
+        const b = document.createElement('button'); b.className = 'ps'; b.innerHTML = '<div class="n">' + (i + 1) + '. ' + p.n + '</div><div class="st">waiting</div>';
+        b.onclick = () => { if (!running) explainStage(i); }; pipe.appendChild(b);
+      });
+      const pbox = () => $$('.ps', pipe);
+      let timers = [], running = false, t0 = 0, tick = null;
+      function setBox(i, cls, txt) { const b = pbox()[i]; b.classList.remove('run', 'ok', 'fail', 'skip'); if (cls) b.classList.add(cls); $('.st', b).textContent = txt; }
+      function explainStage(i, live) {
+        pbox().forEach((b, k) => b.classList.toggle('sel', k === i && !live)); ex.className = 'explain';
+        ex.innerHTML = '<span class="eyebrow">Stage ' + (i + 1) + ' of 6' + (live ? ' · running now' : '') + '</span><h3>' + P[i].n + '</h3><p>' + P[i].what + '</p>';
+      }
+      function log(h) { term.insertAdjacentHTML('beforeend', '<div>' + h + '</div>'); term.scrollTop = term.scrollHeight; }
+      function stopTimers() { timers.forEach(clearTimeout); timers = []; clearInterval(tick); }
+      function resetPipe() {
+        stopTimers(); running = false; pbox().forEach((b, i) => { setBox(i, null, 'waiting'); b.classList.remove('sel'); });
+        term.innerHTML = '<div class="d">$ waiting for a push…</div><div class="d"># Press “Push &amp; run pipeline” to start.</div>';
+        ex.className = 'explain'; ex.innerHTML = '<span class="eyebrow">How to use this demo</span><h3>What you will see</h3><p>Each push runs six automated stages in order. A stage only starts if the previous one succeeded.</p><p>Run it once normally. Then switch on <b>Add a bug</b> and run it again to see the safety net work. Click any stage to read what it does.</p>';
+        $('#runBtn').disabled = false; $('#runBtn').innerHTML = '▶ Push &amp; run pipeline'; $('#timer').textContent = 'pipeline idle';
+      }
+      function runPipe() {
+        if (running) return; stopTimers(); running = true; term.innerHTML = ''; $('#runBtn').disabled = true;
+        pbox().forEach((b, i) => { setBox(i, null, 'waiting'); b.classList.remove('sel'); });
+        const bug = $('#bugBox').checked; const fast = matchMedia('(prefers-reduced-motion: reduce)').matches ? .4 : 1;
+        t0 = Date.now(); tick = setInterval(() => { $('#timer').textContent = 'running · ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'; }, 100);
+        let t = 0;
+        for (let i = 0; i < P.length; i++) {
+          const failing = bug && i === 2, lines = failing ? P[i].fail : P[i].logs;
+          timers.push(setTimeout(() => { setBox(i, 'run', 'running'); explainStage(i, true); log('<span class="d">── ' + P[i].n.toUpperCase() + ' ──</span>'); }, t)); t += 320 * fast;
+          lines.forEach(l => { timers.push(setTimeout(() => log(l), t)); t += 260 * fast; });
+          if (failing) {
+            timers.push(setTimeout(() => {
+              setBox(i, 'fail', 'failed'); for (let k = i + 1; k < P.length; k++) setBox(k, 'skip', 'skipped');
+              stopTimers(); running = false;
+              log('<span class="r">⛔ Pipeline stopped at stage 3. Nothing was deployed.</span>');
+              $('#timer').textContent = 'failed after ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+              ex.className = 'explain fail';
+              ex.innerHTML = '<span class="eyebrow badc">Pipeline failed · stage 3</span><h3>Why was deployment stopped?</h3>' +
+                '<p>A test proved that <code>calculateGPA</code> now returns <b>NaN</b> instead of 3.42. The change is not safe, so the pipeline refuses to build an image or deploy it.</p>' +
+                '<p><b>Students are not affected.</b> They keep using version 1.7.3, which still works. The developer is notified with the exact failing test, fixes it, and pushes again.</p>' +
+                '<div><button class="btn ok" id="fixBtn">✔ Fix the bug and push again</button></div>';
+              $('#fixBtn').onclick = () => { $('#bugBox').checked = false; runPipe(); };
+              $('#runBtn').disabled = false; $('#runBtn').innerHTML = '↻ Run again';
+            }, t));
+            return;
+          }
+          timers.push(setTimeout(() => setBox(i, 'ok', 'passed'), t)); t += 150 * fast;
+        }
+        timers.push(setTimeout(() => {
+          stopTimers(); running = false;
+          $('#timer').textContent = 'passed in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s (real life: ~4 min)';
+          ex.className = 'explain done';
+          ex.innerHTML = '<span class="eyebrow okc">Pipeline passed · all 6 stages</span><h3>Version 1.8.0 is live</h3>' +
+            '<p>From one <code>git push</code> to running in production with no manual steps. Every stage produced evidence the change is safe.</p>' +
+            '<div class="metrics-mini"><span>errors 0.1 %</span><span>p95 210 ms</span><span>users 1,284</span></div>' +
+            '<p class="small" style="font-size:15px">Now switch on <b>Add a bug</b> and run again.</p>';
+          $('#runBtn').disabled = false; $('#runBtn').innerHTML = '↻ Run again';
+        }, t));
+      }
+      $('#runBtn').onclick = runPipe; $('#resetPipe').onclick = resetPipe;
+      resetPipe(); resetters.push(() => { $('#bugBox').checked = false; resetPipe(); });
+
+      /* ---------- 11 containers ---------- */
+      const envs = [
+        { n: '💻 Developer laptop', raw: [['Node 20', ''], ['pdfkit 0.15', ''], ['config ✓', '']], ok: true, msg: '✔ app runs' },
+        { n: '🧪 Test server', raw: [['Node 18', 'diff'], ['pdfkit 0.13', 'diff'], ['config ✓', '']], ok: false, msg: '✘ PDF export crashes: old pdfkit' },
+        { n: '🌐 Production', raw: [['Node 16', 'diff'], ['pdfkit', 'miss'], ['config ?', 'diff']], ok: false, msg: '✘ Cannot find module “pdfkit”' }
+      ];
+      function renderEnvs() {
+        const c = $('#ctrBox').checked;
+        $('#envs').innerHTML = envs.map(e => {
+          const inner = c ? '<div class="box"><span class="stack"><span>app code</span><span>Node 20</span><span>pdfkit 0.15</span><span>config</span></span></div><span class="small" style="font-size:13px">Host only needs Docker installed.</span>'
+            : '<div class="stack">' + e.raw.map(r => '<span class="' + r[1] + '">' + r[0] + '</span>').join('') + '</div>';
+          const ok = c || e.ok;
+          return '<div class="env ' + (ok ? 'good' : 'bad') + '"><h3>' + e.n + '</h3>' + inner + '<div class="res ' + (ok ? 'okc' : 'badc') + '">' + (c ? '✔ same image, same result' : e.msg) + '</div></div>';
+        }).join('');
+        $('#ctrMsg').textContent = c ? 'The same image runs on all three machines. “Works on my machine” now means it works everywhere.' : 'Without a container, each machine runs the app with whatever it happens to have installed.';
+      }
+      $('#ctrBox').onchange = renderEnvs; renderEnvs();
+      resetters.push(() => { $('#ctrBox').checked = false; renderEnvs(); });
+
+      /* ---------- 12 tools ---------- */
+      const tools = [
+        ['Version control', 'Git & GitHub', 'Many people change the same code without losing work. Every change is recorded and can be undone.', 'A shared document’s full edit history: who changed what, when, and why.', 'Supports: collaboration, code review'],
+        ['CI/CD', 'GitHub Actions, GitLab CI, Jenkins', 'Builds, tests and deploys automatically on every change.', 'A factory assembly line with a quality check at every station.', 'Supports: automation, small batches'],
+        ['Containers', 'Docker', 'The app behaves the same on every machine.', 'A standard shipping container: fits every ship, train and truck.', 'Supports: consistent environments'],
+        ['Orchestration', 'Kubernetes', 'Runs many containers, restarts crashed ones and adds more under load.', 'An orchestra conductor keeping hundreds of musicians in time.', 'Supports: reliability, scaling'],
+        ['Infrastructure as Code', 'Terraform, Ansible', 'Servers and networks are created from files, the same way every time.', 'A recipe: follow it exactly and you get the same cake in any kitchen.', 'Supports: repeatability, review'],
+        ['Monitoring', 'Prometheus & Grafana', 'Shows how the system behaves in production and alerts on problems.', 'A car dashboard: speed, fuel, and a warning light before the engine fails.', 'Supports: measurement, feedback']
+      ];
+      const tg = $('#tools');
+      tools.forEach(t => {
+        const b = document.createElement('button'); b.className = 'card'; b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = '<div class="inner"><div class="face"><div style="display:flex"><span class="k">' + t[0] + '</span><span class="flip-hint">flip ↻</span></div><h3>' + t[1] + '</h3><p><b>Solves:</b> ' + t[2] + '</p></div>' +
+          '<div class="face back"><span class="k">Everyday analogy</span><p style="font-size:18px">' + t[3] + '</p><span class="ex">' + t[4] + '</span></div></div>';
+        b.onclick = () => { b.classList.toggle('flip'); b.setAttribute('aria-pressed', b.classList.contains('flip')); }; tg.appendChild(b);
+      });
+      resetters.push(() => $$('.card', tg).forEach(b => { b.classList.remove('flip'); b.setAttribute('aria-pressed', 'false'); }));
+
+      /* ---------- 14 scenario ---------- */
+      const links = [
+        ['Git', 'version control', 'Code is passed around as zip files. Two developers overwrite each other’s work, and nobody knows which version is on the server.', 'Everyone works in one Git repository with branches and pull requests. Every change is reviewed and recorded.', 'One source of truth. Any version can be found, compared or restored.'],
+        ['Automated tests', 'quality', 'Testing happens by hand when there is time. In exam week, a change breaks the GPA calculation and students see wrong grades.', '312 automated tests check grades, enrolment and transcripts on every change.', 'The GPA bug would be caught in minutes, before any student sees it.'],
+        ['Docker', 'consistent environments', 'The test server and production have different Node versions and libraries. Code that passed testing fails in production.', 'StudentHub is packaged as one container image that runs unchanged on laptops, test and production.', '“Works on my machine” is solved: the machine is part of the package.'],
+        ['CI/CD', 'automated delivery', 'One person deploys by hand on Friday night, following a 20-step document. Steps get skipped.', 'A pipeline builds, tests, packages and deploys every merged change the same way.', 'Releases become routine and small, and anyone on the team can ship.'],
+        ['Monitoring', 'production feedback', 'The team learns about problems from angry student emails, sometimes days later.', 'Dashboards track errors and response time; alerts reach the on-call developer within minutes.', 'Problems are found and fixed before most students notice, and inform the next plan.']
+      ];
+      const chain = $('#chain');
+      links.forEach((l, i) => {
+        if (i) chain.insertAdjacentHTML('beforeend', '<span class="arr" aria-hidden="true">→</span>');
+        const b = document.createElement('button'); b.className = 'lk'; b.setAttribute('role', 'tab');
+        b.innerHTML = '<div class="n">' + l[0] + '</div><div class="s">' + l[1] + '</div>'; b.onclick = () => pickLink(i); chain.appendChild(b);
+      });
+      function pickLink(i) {
+        $$('.lk', chain).forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); if (k === i) b.classList.add('seen'); });
+        const l = links[i];
+        $('#pfr').innerHTML = '<div class="p1"><span class="lab badc">The problem</span><p>' + l[2] + '</p></div><div class="p2"><span class="lab dev">The DevOps fix · ' + l[0] + '</span><p>' + l[3] + '</p></div><div class="p3"><span class="lab okc">The result</span><p>' + l[4] + '</p></div>';
+      }
+      function resetLinks() { $$('.lk', chain).forEach(b => b.classList.remove('seen')); pickLink(0); }
+      resetLinks(); resetters.push(resetLinks);
+
+      /* ---------- 16 quiz ---------- */
+      const Q = [
+        {
+          q: 'A company buys Kubernetes and Jenkins. Developers still hand finished code to a separate operations team, who deploy it once a month. Is this company doing DevOps?',
+          o: ['Yes, because they use standard DevOps tools', 'No, because the way the teams work together hasn’t changed', 'Only once they also adopt Docker'], a: 1,
+          w: 'DevOps is culture and practices first. Tools without shared ownership and frequent, small releases just automate the old wall.', topic: 'Culture vs tools (slide 6)'
+        },
+        {
+          q: 'You push a change and one automated test fails in the pipeline. What should happen next?',
+          o: ['Deploy anyway and fix it in the next release', 'The pipeline stops, users keep the current working version, and you fix the change and push again', 'Delete the failing test so the pipeline passes'], a: 1,
+          w: 'A failing test means the change is not proven safe. The pipeline blocks it; production is untouched until a fixed change passes.', topic: 'The CI/CD pipeline (slide 10)'
+        },
+        {
+          q: 'Team A’s passing changes wait in staging until a manager clicks “Release”. Team B’s passing changes go straight to production. Which is which?',
+          o: ['A uses continuous delivery, B uses continuous deployment', 'A uses continuous deployment, B uses continuous delivery', 'Both are just continuous integration'], a: 0,
+          w: 'Both are always releasable. The only difference is the final gate: a human decision (delivery) or fully automatic (deployment).', topic: 'CI vs CD (slide 9)'
+        },
+        {
+          q: 'A team deploys ten times a day, but four out of ten deployments cause an outage. Which DORA metric reveals the problem?',
+          o: ['Deployment frequency', 'Lead time for changes', 'Change failure rate'], a: 2,
+          w: 'Change failure rate is the share of deployments causing failures. 40% is very high. Speed without stability is not high performance.', topic: 'DORA metrics (slide 13)'
+        }
+      ];
+      let qi = 0, qscore = 0, qres = [];
+      function renderQ() {
+        const q = Q[qi], card = $('#qcard');
+        card.innerHTML = '<span class="eyebrow">Question ' + (qi + 1) + ' of ' + Q.length + '</span><h3>' + q.q + '</h3>';
+        q.o.forEach((o, oi) => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = '<span class="l">' + 'ABC'[oi] + '</span><span>' + o + '</span>'; b.onclick = () => answer(oi); card.appendChild(b); });
+        paintDots();
+      }
+      function answer(oi) {
+        const q = Q[qi], card = $('#qcard'), opts = $$('.opt', card), ok = oi === q.a;
+        opts.forEach(b => b.disabled = true); opts[q.a].classList.add('right'); if (!ok) opts[oi].classList.add('wrong');
+        if (ok) qscore++; qres[qi] = ok; $('#qscore').textContent = qscore + ' / ' + Q.length; paintDots();
+        card.insertAdjacentHTML('beforeend', '<div class="why ' + (ok ? 'r' : 'w') + '"><b>' + (ok ? 'Correct.' : 'Not quite.') + '</b> ' + q.w + '</div>');
+        const nb = document.createElement('button'); nb.className = 'btn'; nb.style.alignSelf = 'flex-start';
+        nb.textContent = qi < Q.length - 1 ? 'Next question →' : 'See my results'; nb.onclick = () => { if (qi < Q.length - 1) { qi++; renderQ(); } else summary(); };
+        card.appendChild(nb); nb.focus({ preventScroll: true });
+      }
+      function paintDots() { $$('#qdots span').forEach((s, i) => { s.className = qres[i] === true ? 'r' : qres[i] === false ? 'w' : i === qi ? 'c' : ''; }); }
+      function summary() {
+        const miss = Q.filter((q, i) => !qres[i]);
+        const msg = qscore === 4 ? 'Excellent. You can explain the core ideas of DevOps.' : qscore >= 2 ? 'Good foundation. Review the topics below.' : 'Worth another look at the topics below.';
+        $('#qcard').innerHTML = '<span class="eyebrow">Your result</span><h3 style="font-family:var(--display);font-size:30px;font-weight:800">' + qscore + ' of 4 correct</h3><p style="font-size:18px">' + msg + '</p>' +
+          '<div class="summary"><span class="eyebrow">What you practised</span><ul><li>DevOps is culture and practices; tools support them</li><li>Pipelines block unsafe changes and protect users</li><li>Delivery vs deployment is about the final release gate</li><li>Good teams measure speed and stability together</li></ul></div>' +
+          (miss.length ? '<div class="summary"><span class="eyebrow badc">Review</span><ul>' + miss.map(q => '<li>' + q.topic + '</li>').join('') + '</ul></div>' : '') +
+          '<div><button class="btn ghost" id="qRetry">↺ Try the quiz again</button></div>';
+        $('#qRetry').onclick = resetQuiz; $('#qhint').textContent = 'Quiz complete.';
+      }
+      function resetQuiz() { qi = 0; qscore = 0; qres = []; $('#qscore').textContent = '0 / ' + Q.length; $('#qhint').textContent = 'Pick an answer. You’ll see why it is right or wrong.'; renderQ(); }
+      resetQuiz(); resetters.push(resetQuiz);
+
+      /* ---------- start ---------- */
+      const m = /^#s(\d+)$/.exec(location.hash);
+      show(m ? parseInt(m[1], 10) - 1 : 0, !!m);
+      window.__deck = { show, next, prev, restart, setTheme, slides };
+    })();
+  </script>
+
+</body>
+
+</html>
