@@ -3,7 +3,7 @@
 // Add two numbers (query strings are converted to numbers first).
 // DEMO: change `a + b` to `a - b` to break the tests and block a git push on purpose.
 function add(a, b) {
-  return Number(a) + Number(b);
+  return Number(a) - Number(b);
 }
 
 // Average a list of grades; an empty list averages to 0.
