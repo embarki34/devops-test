@@ -9,6 +9,7 @@ const server = app.listen(PORT, () => {
   section('API ready', 'ok');
   line(`  http://localhost:${PORT}`);
   line('  GET /                       Hello World');
+  line('  GET /ui                     live API console');
   line('  GET /health                 { status: ok }');
   line('  GET /students               all students');
   line('  GET /students/:id/average   one average');

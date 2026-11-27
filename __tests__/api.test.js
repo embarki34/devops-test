@@ -10,6 +10,14 @@ describe('API routes', () => {
     expect(res.text).toBe('Hello World');
   });
 
+  test('GET /ui serves the console page', async () => {
+    const res = await request(app).get('/ui');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/html/);
+    expect(res.text).toContain('studenthub-mini');
+    expect(res.text).toContain('/students/:id/average');
+  });
+
   test('GET /health is ok', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);

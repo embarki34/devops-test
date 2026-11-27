@@ -1,6 +1,7 @@
 const express = require('express');
 const students = require('../data/students.json');
 const { add, average } = require('./calc');
+const uiHtml = require('./ui');
 
 // Export the app (without listening) so Supertest can import it in tests.
 const app = express();
@@ -8,6 +9,8 @@ const app = express();
 app.get('/', (_req, res) => res.send('Hello World'));
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+
+app.get('/ui', (_req, res) => res.type('html').send(uiHtml));
 
 app.get('/students', (_req, res) => res.json(students));
 

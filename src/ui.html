@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>studenthub-mini · ops console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 60-30-10: 60% neutral canvas (--bg), 30% surfaces (--surface / --surface-2),
+   10% accents (--dev blue / --ops orange). Same tokens as the DevOps deck. */
+:root{
+  --bg:#eceef2; --surface:#ffffff; --surface-2:#f3f4f7; --ink:#161b26; --muted:#596273; --line:#e2e5ea;
+  --dev:#2b59d9; --ops:#cf5a22; --ok:#17844a; --bad:#c3372d; --warn:#a86a12;
+  --dev-soft:color-mix(in srgb,var(--dev) 10%,var(--surface));
+  --ops-soft:color-mix(in srgb,var(--ops) 11%,var(--surface));
+  --ok-soft:color-mix(in srgb,var(--ok) 10%,var(--surface));
+  --bad-soft:color-mix(in srgb,var(--bad) 10%,var(--surface));
+  --code-bg:#121821; --code-fg:#d9e1ec; --code-dim:#7f8ba0; --code-ok:#62d394; --code-bad:#ff8579;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c0d10; --surface:#16181d; --surface-2:#1f2229; --ink:#e8ebf0; --muted:#9aa2b0; --line:#2b2f38;
+  --dev:#86a2ff; --ops:#ff9a62; --ok:#4fc887; --bad:#ff7a6e; --warn:#e5b05a;
+  --code-bg:#0b0c0f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c0d10; --surface:#16181d; --surface-2:#1f2229; --ink:#e8ebf0; --muted:#9aa2b0; --line:#2b2f38;
+  --dev:#86a2ff; --ops:#ff9a62; --ok:#4fc887; --bad:#ff7a6e; --warn:#e5b05a;
+  --code-bg:#0b0c0f; color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--body);
+  background-image:radial-gradient(circle at 12% -10%,color-mix(in srgb,var(--dev) 8%,transparent),transparent 42%),
+                   radial-gradient(circle at 92% 4%,color-mix(in srgb,var(--ops) 7%,transparent),transparent 38%);
+  background-attachment:fixed;
+}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--dev);outline-offset:3px;border-radius:8px}
+.mono{font-family:var(--mono)}
+.dev{color:var(--dev)} .ops{color:var(--ops)} .badc{color:var(--bad)}
+
+/* shell */
+.shell{max-width:1220px;margin:0 auto;padding:22px 26px 64px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--muted);margin-right:auto}
+.brand b{font-weight:600;color:var(--ink)}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--surface);display:grid;place-items:center;
+  font-family:var(--display);font-size:13px;font-weight:800;letter-spacing:-.04em}
+.slash{color:var(--line)}
+.lamp{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted)}
+.lamp i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 15%,transparent)}
+.lamp.live i{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+
+.btn{border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;
+  background:var(--ink);color:var(--surface);transition:transform .15s ease,box-shadow .2s ease,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px -10px color-mix(in srgb,var(--ink) 60%,transparent)}
+.btn:disabled{opacity:.5;cursor:progress}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px var(--dev)}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn .arrow{font-family:var(--mono);font-size:13px;opacity:.7}
+.btn.busy .arrow{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:44px 0 38px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,6vw,76px);line-height:.98;letter-spacing:-.02em;margin:12px 0 16px}
+.hero .lead{font-size:18px;line-height:1.55;color:var(--muted);max-width:60ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.meta span{font-family:var(--mono);font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.inf{width:100%;max-width:470px;justify-self:end}
+.inf path{fill:none;stroke-width:16;stroke-linecap:round}
+.inf .flow{fill:none;stroke:var(--surface);stroke-width:3;stroke-dasharray:6 14;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-80}}
+
+/* section heading */
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:6px 0 18px}
+.section-head h2{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.015em;margin:6px 0 0}
+.section-head p{font-size:14px;color:var(--muted);margin:0;max-width:46ch;line-height:1.5}
+.section-head p b{color:var(--ink)}
+
+/* cards: 6-column grid, small cards span 2, wide cards span 3 */
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.card{
+  grid-column:span 2;min-width:0;display:flex;flex-direction:column;gap:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 42px -34px rgba(10,20,40,.35);
+  animation:enter .45s both;animation-delay:calc(var(--i) * 70ms);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--dev) 35%,var(--line));
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 22px 46px -32px rgba(10,20,40,.4)}
+.card.wide{grid-column:span 3}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-index{font-size:11px;color:var(--muted);letter-spacing:.1em;margin-right:auto}
+.route{font-size:12.5px;background:var(--surface-2);border-radius:7px;padding:5px 9px;color:var(--ink);white-space:nowrap}
+.method{color:var(--dev);font-weight:600;margin-right:6px}
+.route.param .method{color:var(--ops)}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;
+  padding:5px 9px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.err{background:var(--bad-soft);color:var(--bad)}
+.chip.busy{background:var(--ops-soft);color:var(--ops)}
+.card h3{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.01em;margin:0}
+.card-desc{font-size:14px;line-height:1.5;color:var(--muted);margin:0;min-height:42px}
+.screen{background:var(--code-bg);border-radius:11px;overflow:hidden;flex:1;min-height:112px;display:flex;flex-direction:column}
+.screen-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(255,255,255,.035);
+  color:var(--code-dim);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.screen-bar i{width:7px;height:7px;border-radius:50%;background:var(--code-dim);opacity:.5}
+.screen-bar i:first-child{background:var(--code-bad);opacity:.85}
+.screen-bar i:nth-child(2){background:var(--warn);opacity:.85}
+.screen-bar i:nth-child(3){background:var(--code-ok);opacity:.85}
+.screen-bar span:last-child{margin-left:auto}
+.screen-body{margin:0;padding:13px 14px;color:var(--code-fg);font-family:var(--mono);font-size:12px;line-height:1.65;
+  white-space:pre-wrap;word-break:break-word;flex:1;animation:fade .25s ease both}
+@keyframes fade{from{opacity:.35}to{opacity:1}}
+.screen.bad{box-shadow:inset 0 0 0 1px var(--bad)}
+.screen.bad .screen-body{color:var(--code-bad)}
+.answer{min-height:44px;display:flex;align-items:center;padding:12px 14px;background:var(--surface-2);
+  border-radius:10px;font-size:13px;color:var(--ink);flex:1;word-break:break-word}
+.card-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.latency{font-size:11px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* inputs inside cards */
+.fields{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.field label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;
+  padding:9px 11px;font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--dev)}
+
+/* student roster */
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+.roster-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;min-width:0;
+  background:var(--surface-2);border-radius:10px;padding:9px 11px;transition:box-shadow .2s}
+.roster-row:hover{box-shadow:inset 0 0 0 1px var(--line)}
+.roster-row .n{font-family:var(--mono);font-size:10px;color:var(--ops)}
+.roster-row .name{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster-row .grades{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.avg{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--dev);background:var(--dev-soft);
+  border-radius:7px;padding:5px 8px;white-space:nowrap}
+.hint{font-family:var(--mono);font-size:11px;color:var(--muted);grid-column:1/-1;padding:4px}
+
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:28px;padding-top:18px;
+  border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+footer .keys{display:flex;gap:16px;flex-wrap:wrap}
+kbd{font-family:var(--mono);background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:5px;padding:1px 6px;color:var(--ink)}
+
+@media (max-width:1000px){
+  .hero{grid-template-columns:1fr}.inf{justify-self:start;max-width:380px}
+  .card,.card.wide{grid-column:span 3}
+}
+@media (max-width:700px){
+  .shell{padding:18px 16px 40px}.hero{padding:30px 0}
+  .card,.card.wide{grid-column:span 6}.roster{grid-template-columns:1fr}
+  .card-desc{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand"><span class="mark">SH</span><b>studenthub-mini</b><span class="slash">/</span>ops console</div>
+    <span class="lamp" id="lamp"><i></i><span id="lamp-text">checking API…</span></span>
+    <button class="btn ghost small" type="button" id="theme">☾ Dark</button>
+    <button class="btn small" type="button" id="run-all">Run all <span class="arrow">↗</span></button>
+  </header>
+
+  <section class="hero" aria-label="Introduction">
+    <div>
+      <div class="eyebrow">Control room · tiny Express API</div>
+      <h1>After the code:<br><span class="dev">Dev</span><span class="ops">Ops</span></h1>
+      <p class="lead">Every card below calls a real route on this server. Press <b>Run</b> to fetch it again — the calculators also run when you change their inputs and turn <b class="badc">red</b> if the maths is wrong.</p>
+      <div class="meta">
+        <span><b>5</b> live endpoints</span>
+        <span><b id="student-count">—</b> students loaded</span>
+        <span id="origin">GET / · same origin</span>
+      </div>
+    </div>
+    <svg class="inf" viewBox="0 0 600 300" role="img" aria-label="DevOps infinity loop: development on the left, operations on the right">
+      <path d="M300,150 C230,60 80,60 80,150 C80,240 230,240 300,150" stroke="var(--dev)"/>
+      <path d="M300,150 C370,60 520,60 520,150 C520,240 370,240 300,150" stroke="var(--ops)"/>
+      <path class="flow" d="M300,150 C230,60 80,60 80,150 C80,240 230,240 300,150 C370,60 520,60 520,150 C520,240 370,240 300,150"/>
+      <text x="190" y="158" text-anchor="middle" font-family="var(--mono)" font-size="18" font-weight="600" fill="var(--dev)">DEV</text>
+      <text x="410" y="158" text-anchor="middle" font-family="var(--mono)" font-size="18" font-weight="600" fill="var(--ops)">OPS</text>
+    </svg>
+  </section>
+
+  <div class="section-head">
+    <div><div class="eyebrow">Endpoint deck</div><h2>Run the API, see the result</h2></div>
+    <p>Press a card's <b>Run</b> button to call its route, or <b>Run all</b> for a full sweep. Calculators also re-run when you change their inputs, and a wrong result lights up the console.</p>
+  </div>
+
+  <main class="grid">
+
+    <article class="card" id="card-hello" style="--i:0">
+      <div class="card-top"><span class="card-index mono">01</span><span class="route mono"><span class="method">GET</span>/</span><span class="chip" data-chip>idle</span></div>
+      <h3>Say hello</h3>
+      <p class="card-desc">The smallest possible answer. Confirms the server is awake and talking.</p>
+      <div class="answer mono" id="hello-answer" aria-live="polite">connecting…</div>
+      <div class="card-foot"><button class="btn small" type="button" data-run>Run request <span class="arrow">↗</span></button></div>
+    </article>
+
+    <article class="card" id="card-health" style="--i:1">
+      <div class="card-top"><span class="card-index mono">02</span><span class="route mono"><span class="method">GET</span>/health</span><span class="chip" data-chip>idle</span></div>
+      <h3>Health check</h3>
+      <p class="card-desc">The question a load balancer asks: are you still there?</p>
+      <div class="answer mono" id="health-answer" aria-live="polite">checking…</div>
+      <div class="card-foot"><button class="btn small" type="button" data-run>Run request <span class="arrow">↗</span></button></div>
+    </article>
+
+    <article class="card" id="card-add" style="--i:2">
+      <div class="card-top"><span class="card-index mono">03</span><span class="route mono"><span class="method">GET</span>/add?a=2&amp;b=3</span><span class="chip" data-chip>idle</span></div>
+      <h3>Add two numbers</h3>
+      <p class="card-desc">Query parameters go in, a sum comes back. Change them and run again.</p>
+      <div class="fields">
+        <div class="field"><label for="add-a">a</label><input id="add-a" type="number" value="2" step="any"></div>
+        <div class="field"><label for="add-b">b</label><input id="add-b" type="number" value="3" step="any"></div>
+      </div>
+      <div class="screen"><div class="screen-bar mono"><i></i><i></i><i></i><span>calculation</span></div><pre class="screen-body" data-output aria-live="polite">Calculating…</pre></div>
+      <div class="card-foot"><button class="btn small" type="button" data-run>Run calculation <span class="arrow">↗</span></button><span class="latency" data-latency>—</span></div>
+    </article>
+
+    <article class="card wide" id="card-students" style="--i:3">
+      <div class="card-top"><span class="card-index mono">04</span><span class="route mono"><span class="method">GET</span>/students</span><span class="chip" data-chip>idle</span></div>
+      <h3>Student roster</h3>
+      <p class="card-desc">The data behind the demo, loaded live. Each score is calculated locally; the calculator card checks the server's answer.</p>
+      <div class="roster" id="roster"><span class="hint">Loading students…</span></div>
+      <div class="card-foot"><button class="btn small" type="button" data-run>Reload students <span class="arrow">↗</span></button><span class="latency" data-latency>—</span></div>
+    </article>
+
+    <article class="card wide" id="card-average" style="--i:4">
+      <div class="card-top"><span class="card-index mono">05</span><span class="route param mono"><span class="method">GET</span>/students/:id/average</span><span class="chip" data-chip>idle</span></div>
+      <h3>One student's average</h3>
+      <p class="card-desc">Pick an id — the route does the maths on the server, not in this page.</p>
+      <div class="fields">
+        <div class="field"><label for="student-id">student id</label><select id="student-id"><option value="1">1 · Ada Lovelace</option></select></div>
+      </div>
+      <div class="screen"><div class="screen-bar mono"><i></i><i></i><i></i><span>calculation</span></div><pre class="screen-body" data-output aria-live="polite">Calculating…</pre></div>
+      <div class="card-foot"><button class="btn small" type="button" data-run>Run calculation <span class="arrow">↗</span></button><span class="latency" data-latency>—</span></div>
+    </article>
+
+  </main>
+
+  <footer>
+    <span>studenthub-mini · ops console · served at GET /ui</span>
+    <span class="keys"><span><kbd>Run</kbd> call one route</span><span><kbd>Run all</kbd> full sweep</span><span><kbd>Theme</kbd> light / dark</span></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function one(selector, root) { return (root || document).querySelector(selector); }
+
+  var lamp = one('#lamp');
+  var lampText = one('#lamp-text');
+  var roster = one('#roster');
+  var select = one('#student-id');
+  var themeBtn = one('#theme');
+  var runAllBtn = one('#run-all');
+  var studentData = [];
+
+  one('#origin').textContent = 'GET ' + location.origin;
+
+  function fmtAverage(value) { return Number(Number(value).toFixed(1)); }
+  function fmtMs(ms) { return ms < 1 ? '<1 ms' : Math.round(ms) + ' ms'; }
+
+  function request(path) {
+    var started = performance.now();
+    return fetch(path, { headers: { Accept: 'application/json' } }).then(function (res) {
+      var ms = performance.now() - started;
+      var type = res.headers.get('content-type') || '';
+      var body = type.indexOf('json') !== -1 ? res.json() : res.text();
+      return Promise.resolve(body).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data, ms: ms, path: path };
+      });
+    });
+  }
+
+  function setChip(card, text, kind) {
+    var chip = one('[data-chip]', card);
+    chip.textContent = text;
+    chip.className = 'chip' + (kind ? ' ' + kind : '');
+  }
+
+  function busy(card, on) {
+    var btn = one('[data-run]', card);
+    if (btn) { btn.disabled = on; btn.classList.toggle('busy', on); }
+    if (on) setChip(card, 'running', 'busy');
+  }
+
+  // Only the two calculator cards have a console.
+  function consoleOut(card, lines, verdict) {
+    one('[data-output]', card).textContent = lines.join('\n');
+    one('.screen', card).classList.toggle('bad', verdict === 'wrong');
+    if (verdict === 'wrong') setChip(card, 'WRONG', 'err');
+    else if (verdict === 'ok') setChip(card, '200 OK', 'ok');
+    else if (verdict === 'error') setChip(card, 'failed', 'err');
+  }
+
+  function showAnswer(id, text, ok) {
+    var answer = one(id);
+    answer.textContent = text;
+    var card = answer.closest('.card');
+    setChip(card, ok ? '200 OK' : 'failed', ok ? 'ok' : 'err');
+  }
+
+  function element(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function average(grades) {
+    if (!grades.length) return 0;
+    return grades.reduce(function (sum, grade) { return sum + grade; }, 0) / grades.length;
+  }
+
+  function renderRoster(students) {
+    roster.textContent = '';
+    select.textContent = '';
+
+    students.forEach(function (student, index) {
+      var row = element('div', 'roster-row');
+      row.appendChild(element('span', 'n', String(index + 1).padStart(2, '0')));
+      row.appendChild(element('span', 'name', student.name));
+      row.appendChild(element('span', 'grades', student.grades.join(' · ')));
+      row.appendChild(element('span', 'avg', fmtAverage(average(student.grades))));
+      roster.appendChild(row);
+
+      var option = element('option', '', student.id + ' · ' + student.name);
+      option.value = String(student.id);
+      select.appendChild(option);
+    });
+
+    one('#student-count').textContent = String(students.length);
+    if (students.length === 0) {
+      roster.appendChild(element('span', 'hint', 'No students returned.'));
+      one('[data-run]', one('#card-average')).disabled = true;
+    }
+  }
+
+  function runHello() {
+    var card = one('#card-hello');
+    busy(card, true);
+    return request('/').then(function (result) {
+      if (!result.ok) throw new Error('HTTP ' + result.status);
+      showAnswer('#hello-answer', result.data, true);
+      return result;
+    }).catch(function (err) {
+      showAnswer('#hello-answer', '✘ ' + err.message, false);
+      return null;
+    }).then(function (result) { busy(card, false); return result; });
+  }
+
+  function runHealth() {
+    var card = one('#card-health');
+    busy(card, true);
+    return request('/health').then(function (result) {
+      if (!result.ok) throw new Error('HTTP ' + result.status);
+      var live = result.data.status === 'ok';
+      lamp.classList.toggle('live', !!live);
+      lampText.textContent = live ? 'API live · ' + result.data.status : 'API unreachable';
+      showAnswer('#health-answer', JSON.stringify(result.data), !!live);
+      return result;
+    }).catch(function (err) {
+      lamp.classList.remove('live');
+      lampText.textContent = 'API unreachable';
+      showAnswer('#health-answer', '✘ ' + err.message, false);
+      return null;
+    }).then(function (result) { busy(card, false); return result; });
+  }
+
+  function runStudents() {
+    var card = one('#card-students');
+    busy(card, true);
+    return request('/students').then(function (result) {
+      if (!result.ok) throw new Error('HTTP ' + result.status);
+      studentData = result.data;
+      renderRoster(studentData);
+      one('[data-latency]', card).textContent = fmtMs(result.ms);
+      setChip(card, result.status + ' OK', 'ok');
+      return result;
+    }).catch(function (err) {
+      roster.textContent = '';
+      roster.appendChild(element('span', 'hint', '✘ ' + err.message));
+      setChip(card, 'failed', 'err');
+      return null;
+    }).then(function (result) { busy(card, false); return result; });
+  }
+
+  function runAdd() {
+    var card = one('#card-add');
+    var aRaw = one('#add-a').value;
+    var bRaw = one('#add-b').value;
+    var latency = one('[data-latency]', card);
+
+    if (aRaw === '' || bRaw === '') {
+      consoleOut(card, ['Enter both a and b to run the calculation.'], null);
+      latency.textContent = '—';
+      return Promise.resolve(null);
+    }
+
+    var a = Number(aRaw);
+    var b = Number(bRaw);
+    var expected = a + b;
+    var path = '/add?a=' + encodeURIComponent(aRaw) + '&b=' + encodeURIComponent(bRaw);
+    busy(card, true);
+    consoleOut(card, ['$ GET ' + path, 'Calculating…'], null);
+
+    return request(path).then(function (result) {
+      latency.textContent = fmtMs(result.ms);
+      if (!result.ok) throw new Error('HTTP ' + result.status);
+      var got = Number(result.data.result);
+      var correct = got === expected;
+      consoleOut(card, [
+        '$ GET ' + path,
+        a + ' + ' + b + ' = ' + got,
+        correct ? '✔ correct — server matches local maths' : '✘ WRONG — expected ' + expected + ', got ' + got
+      ], correct ? 'ok' : 'wrong');
+      return result;
+    }).catch(function (err) {
+      consoleOut(card, ['$ GET ' + path, '✘ ' + err.message + ' — is the API running?'], 'error');
+      latency.textContent = '—';
+      return null;
+    }).then(function (result) { busy(card, false); return result; });
+  }
+
+  function runAverage() {
+    var card = one('#card-average');
+    var id = select.value;
+    if (!id) { consoleOut(card, ['Load the student roster first.'], null); return Promise.resolve(null); }
+
+    var student = studentData.filter(function (s) { return String(s.id) === id; })[0];
+    var expected = student ? fmtAverage(average(student.grades)) : null;
+    var path = '/students/' + encodeURIComponent(id) + '/average';
+    busy(card, true);
+    consoleOut(card, ['$ GET ' + path, 'Calculating…'], null);
+
+    return request(path).then(function (result) {
+      one('[data-latency]', card).textContent = fmtMs(result.ms);
+      if (!result.ok) throw new Error('HTTP ' + result.status);
+      var got = fmtAverage(result.data.average);
+      var correct = expected !== null && got === expected;
+      var working = student
+        ? student.grades.join(' + ') + ' / ' + student.grades.length + ' = ' + got
+        : 'server returned ' + got;
+      consoleOut(card, [
+        '$ GET ' + path,
+        working,
+        correct ? '✔ correct — server matches local maths' : '✘ WRONG — expected ' + expected + ', got ' + got
+      ], correct ? 'ok' : 'wrong');
+      return result;
+    }).catch(function (err) {
+      consoleOut(card, ['$ GET ' + path, '✘ ' + err.message + ' — is the API running?'], 'error');
+      one('[data-latency]', card).textContent = '—';
+      return null;
+    }).then(function (result) { busy(card, false); return result; });
+  }
+
+  one('[data-run]', one('#card-hello')).addEventListener('click', runHello);
+  one('[data-run]', one('#card-health')).addEventListener('click', runHealth);
+  one('[data-run]', one('#card-add')).addEventListener('click', runAdd);
+  one('[data-run]', one('#card-students')).addEventListener('click', runStudents);
+  one('[data-run]', one('#card-average')).addEventListener('click', runAverage);
+
+  var debounce;
+  function scheduleAdd() { clearTimeout(debounce); debounce = setTimeout(runAdd, 250); }
+  one('#add-a').addEventListener('input', scheduleAdd);
+  one('#add-b').addEventListener('input', scheduleAdd);
+  select.addEventListener('change', runAverage);
+
+  runAllBtn.addEventListener('click', function () {
+    runAllBtn.disabled = true;
+    var runs = [runHello, runHealth, runAdd, runStudents, runAverage];
+    var chain = Promise.resolve();
+    runs.forEach(function (run) { chain = chain.then(run); });
+    chain.then(function () {
+      runAllBtn.disabled = false;
+      lampText.textContent = lamp.classList.contains('live') ? 'API live · sweep complete' : 'sweep complete';
+    });
+  });
+
+  function isDark() {
+    var chosen = document.documentElement.getAttribute('data-theme');
+    if (chosen) return chosen === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function labelTheme(dark) {
+    themeBtn.textContent = dark ? '☀ Light' : '☾ Dark';
+    themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  labelTheme(isDark());
+  themeBtn.addEventListener('click', function () {
+    document.documentElement.classList.add('theming');
+    document.documentElement.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+    labelTheme(isDark());
+  });
+
+  // Paint the home with real data as soon as the page opens.
+  runHello();
+  runHealth();
+  runStudents().then(function () { runAdd(); runAverage(); });
+}());
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@ git init
 npm install
 # Start the API on http://localhost:3000 (open another terminal for the curls below)
 npm start
+# Open the live console in a browser: one card per route, all wired to the API
+# http://localhost:3000/ui
 # Run unit tests + API tests
 npm test
 # BREAK A TEST ON PURPOSE: in src/calc.js change `a + b` to `a - b`, then run npm test to see it fail
