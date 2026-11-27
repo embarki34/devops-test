@@ -44,13 +44,18 @@ function line(text = '', kind) {
 
 // Print the project banner once at startup / before tests.
 function banner() {
-  const art = [
-    ' ____  _   _ __  __ __  __ ',
-    '/ ___|| | | |  \\/  |  \\/  |',
-    '\\___ \\| | | | |\\/| | |\\/| |',
-    ' ___) | |_| | |  | | |  | |',
-    '|____/ \\___/|_|  |_|_|  |_|',
+  // Big block letters spelling DEVOPS.
+  const glyphs = [
+    [' ####  ', '##   ##', '##   ##', '##   ##', ' ####  '],
+    ['###### ', '##     ', '#####  ', '##     ', '###### '],
+    ['##   ##', '##   ##', '##   ##', ' ## ## ', '  ###  '],
+    [' ####  ', '##   ##', '##   ##', '##   ##', ' ####  '],
+    ['#####  ', '##   ##', '#####  ', '##     ', '##     '],
+    [' ##### ', '##     ', ' ##### ', '     ##', '#####  '],
   ];
+  const art = Array.from({ length: 5 }, (_, row) =>
+    glyphs.map((letter) => letter[row]).join(' ')
+  );
   bottom('info');
   line('', 'info');
   art.forEach((row) => line('  ' + row, 'info'));
