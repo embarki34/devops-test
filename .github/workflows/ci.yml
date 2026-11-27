@@ -11,7 +11,11 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: npm test
+      - name: Tests
+        run: |
+          node -e "require('./src/terminal').section('CI: tests')"
+          npm test
       - name: Check the Docker image builds
-        run: docker build -t studenthub-mini .
+        run: |
+          node -e "require('./src/terminal').section('CI: docker build')"
+          docker build -t studenthub-mini .

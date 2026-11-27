@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 # Husky pre-push hook: block the push whenever a test fails.
-echo "Running tests before push..."
+node -e "require('./src/terminal').section('Pre-push check')"
 npm test
